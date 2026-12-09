@@ -29,6 +29,7 @@ constitution VIII asks for unit tests on pure helpers.
   - notification small icon
   - widget on light and on dark wallpaper, theme switch at Güneş/Akşam
   - landscape qibla
+  - theme switch at sunrise/sunset while a screen is open, with no wrong-colour flash
   - font scale 200% on each screen
   - TalkBack walk-through; reduced motion
 - [ ] T002 [P] Remove stale assets and confirm nothing references them (`grep` in `android/` and
@@ -39,7 +40,9 @@ constitution VIII asks for unit tests on pure helpers.
   - `android/app/src/main/res/mipmap-*/ic_launcher*.png`
   - `android/app/src/main/res/drawable-*/node_modules_*`
 
-  Add `android/app/src/main/res/drawable-*/node_modules_*` to `.gitignore`.
+  Add `android/app/src/main/res/drawable-*/node_modules_*` to `.gitignore`. Then run
+  `cd android && ./gradlew assembleRelease`, install the APK, and confirm that the bundler
+  still generates the assets: a navigation back arrow, if one is shown, still appears.
 
 ## Phase 2: Foundational (blocks all stories)
 
@@ -113,7 +116,8 @@ constitution VIII asks for unit tests on pure helpers.
   `android/app/src/main/java/com/kalkkil/theme/ThemeClock.kt`, per contracts/native-theme.md
   and data-model.md ThemeClock.isNight. It never throws; with no schedule it returns false.
 - [ ] T016 [P] [US1] Write `__tests__/theme/native-labels.test.ts`: assert `PRAYER_LABELS` in
-  `src/i18n/tr.ts` contains exactly "Güneş" and "Akşam", the constants `ThemeClock.kt` matches
+  `src/i18n/tr.ts` contains "Güneş" and "Akşam" (among the six labels), the constants
+  `ThemeClock.kt` matches
   (contracts/native-theme.md).
 - [ ] T017 [US1] Call `setTheme(...)` from `ThemeClock` before `super.onCreate` in
   `android/app/src/main/java/com/kalkkil/MainActivity.kt`. On API 33+ also call
@@ -127,7 +131,8 @@ constitution VIII asks for unit tests on pure helpers.
 - [ ] T019 [US1] In `android/app/src/main/java/com/kalkkil/widget/PrayerWidgetProvider.kt`
   `render`, choose the background, text colours and mark variant from `ThemeClock.isNight`.
 - [ ] T020 [US1] Build both variants (`cd android && ./gradlew assembleDebug assembleRelease`),
-  then run quickstart.md "Mark (US1)" on API 34 and API 26/28. Fill the US1 rows of
+  then run quickstart.md "Mark (US1)" on API 34, on API 26 or 28 (pre-12 splash, adaptive
+  icon) and on API 25 (legacy `mipmap-anydpi` icon). Fill the US1 rows of
   `checklists/device-validation.md` with screenshots (SC-003).
 
 **Checkpoint**: the mark is everywhere outside the screens, and the MVP can be shown.
@@ -149,6 +154,8 @@ version from the build, landscape qibla, distinct onboarding rows.
 - [ ] T023 [US2] Change `src/components/AlertModal.tsx`:
   - add a `kind` prop (data-model.md AlertKind, default `info`) that shows the matching glyph
   - replace the lucide `AlertTriangle`
+  - keep the optional `icon` prop working, because `HomeScreen` and 002's screens still pass
+    it; T033 removes it
 - [ ] T024 [P] [US2] Set `versionName` in `android/app/build.gradle` to default to
   `package.json` `version` via `JsonSlurper`; `ANDROID_VERSION_NAME` still overrides it.
   Expose `appVersion` from `BuildConfig.VERSION_NAME` in `getConstants()` of
@@ -198,7 +205,9 @@ version from the build, landscape qibla, distinct onboarding rows.
   - `src/screens/SettingsScreen.tsx`: `chevron`
   - `src/features/onboarding/OnboardingScreen.tsx`: `locate`
 
-  Pass `kind="success"` to the success alerts in `src/screens/SettingsScreen.tsx`.
+  Pass `kind="success"` to the success alerts in `src/screens/SettingsScreen.tsx`. Remove
+  the `icon` prop from `src/components/AlertModal.tsx` and from its callers, including the
+  `alertState.icon` in `src/screens/HomeScreen.tsx`.
   Then `npm uninstall lucide-react-native`.
 - [ ] T034 [US2] (B) Show the version from `getAppVersion()` in
   `src/screens/SettingsScreen.tsx` (FR-008).
@@ -213,7 +222,9 @@ version from the build, landscape qibla, distinct onboarding rows.
 
   Use the same state helper Home uses.
 - [ ] T037 [US2] (B) Confirm the T025 allowlist is empty and `ui-rules.test.ts` passes. Walk
-  through quickstart.md "Screens (US2)" in light, dark and landscape. Fill in
+  through quickstart.md "Screens (US2)" in light, dark and landscape. While a screen is open,
+  cross Güneş or Akşam using the emulator clock and check that the theme switches without a
+  wrong-colour flash. Fill in
   `checklists/device-validation.md`.
 
 **Checkpoint**: every screen passes the DESIGN.md pre-ship checklist.

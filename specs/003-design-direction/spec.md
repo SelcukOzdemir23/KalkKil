@@ -157,7 +157,8 @@ next prayer and its countdown, change the district, open the qibla.
 - **FR-005**: Uppercase labels MUST be produced with Turkish casing rules.
 - **FR-006**: Every user-facing string MUST come from `src/i18n/tr.ts`.
 - **FR-007**: Location labels MUST show the province once when the province centre is
-  selected, on every screen and the widget.
+  selected, on every screen and the widget. The widget currently shows no location, so it
+  meets this as long as none is added in a duplicated form.
 - **FR-008**: The version shown in the app MUST come from the build configuration.
 - **FR-009**: Every screen MUST lay out without clipping in portrait and landscape, from
   360 dp wide phones up, at font scales 100–200%.

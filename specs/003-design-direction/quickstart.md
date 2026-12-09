@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- JDK 17, `ANDROID_HOME=~/Android/Sdk`, and emulators for API 34 (`kalkkil_test`) and API 26
-  or 28 (for the legacy and pre-12 splash).
+- JDK 17, `ANDROID_HOME=~/Android/Sdk`, and emulators for API 34 (`kalkkil_test`), API 26 or
+  28 (pre-12 splash), and API 25 (legacy launcher icon).
 - `npm ci`.
 
 ## Automated checks
@@ -32,7 +32,8 @@ Expected:
    reopen the app twice so the splash theme is saved. The splash background matches the app
    background, with no flash.
 4. Add the widget on a light and a dark wallpaper.
-5. Repeat 1, 3 and 4 on API 26 or 28 (legacy icon, `windowBackground` splash).
+5. Repeat 1, 3 and 4 on API 26 or 28 (`windowBackground` splash, adaptive icon), and check
+   the launcher icon on API 25 (legacy `mipmap-anydpi` icon).
 
 Record screenshots in `checklists/device-validation.md` (SC-003).
 

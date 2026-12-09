@@ -21,8 +21,8 @@ offset is chosen when drawing and kept in `assets/brand/mark.svg`.
 | Element | Geometry |
 |---|---|
 | Rule | x 13–15, y 3–21 |
-| Ticks | 1.5 tall at y 4, 7.4, 10.8, 14.2, 17.6, 20.25 (centre); long 6 wide (x 7–13), short 3.5 wide (x 9.5–13) |
-| Node | 6 × 6 at x 11–17, y 14.6–20.6 |
+| Ticks | 1.5 tall at y 3.75, 7.05, 10.35, 13.65, 16.95, 20.25 (centre, 3.3 apart); long 6 wide (x 7–13), short 3.5 wide (x 9.5–13) |
+| Node | 6 × 6 at x 11–17, y 13.95–19.95 (centred on tick 5) |
 
 ## Colours
 
@@ -44,7 +44,7 @@ stone-green ground is the brand ground.
 | `values-night/colors.xml` | `kk_splash_ground = kk_ground_dark` (fallback for API 31–32) |
 | `drawable/mark_foreground.xml` | 108 dp vector, light variant, no ground |
 | `drawable/mark_monochrome.xml` | 108 dp vector, one colour |
-| `drawable/mark_splash.xml` | splash icon vector, the same paths scaled to the 240 dp splash icon box with a 160 dp circle |
+| `drawable/mark_splash.xml` | splash icon vector with no icon background: the same paths on a 288 dp canvas, kept inside the 192 dp circle (Android 12 sizing without `windowSplashScreenIconBackgroundColor`) |
 | `drawable/mark_splash_dark.xml` | the dark variant of `mark_splash` |
 | `drawable/splash_background.xml` / `_dark.xml` | layer-list: ground colour + centred `mark_splash(_dark)` (API < 31) |
 | `drawable/ic_notification.xml` | 24 dp white silhouette |

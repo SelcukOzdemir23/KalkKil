@@ -37,7 +37,7 @@ jobs:
 
       # ubuntu-latest imajinda build.gradle'daki tam surumler yok.
       - name: Install Android SDK packages
-        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.1.0" "ndk;26.1.10909125"
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.1.0" "ndk;26.1.10909125"
 
       # Imza secret'lari eksik olsa bile gizlilik raporu once gelsin.
       - name: Verify privacy (manifest, dependencies)

@@ -130,10 +130,12 @@ constitution VIII asks for unit tests on pure helpers.
   - delete `widget_background.xml`
 - [X] T019 [US1] In `android/app/src/main/java/com/kalkkil/widget/PrayerWidgetProvider.kt`
   `render`, choose the background, text colours and mark variant from `ThemeClock.isNight`.
-- [ ] T020 [US1] Build both variants (`cd android && ./gradlew assembleDebug assembleRelease`),
+- [X] T020 [US1] Build both variants (`cd android && ./gradlew assembleDebug assembleRelease`),
   then run quickstart.md "Mark (US1)" on API 34, on API 26 or 28 (pre-12 splash, adaptive
   icon) and on API 25 (legacy `mipmap-anydpi` icon). Fill the US1 rows of
   `checklists/device-validation.md` with screenshots (SC-003).
+  *Owner decision 2026-12-09: verify on one device (API 34) only. The API 25 and 26/28 rows are
+  recorded as not run, and the themed icon is checked on the owner's phone.*
 
 **Checkpoint**: the mark is everywhere outside the screens, and the MVP can be shown.
 

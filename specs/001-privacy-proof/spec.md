@@ -126,8 +126,9 @@ configuration, and confirm install, tests and the Android build still succeed.
 
 ### Functional Requirements
 
-- **FR-001**: The release build MUST NOT declare internet access or network-state access that
-  only serves internet access.
+- **FR-001**: The release build MUST NOT declare internet access, including internet access
+  contributed by third-party libraries. Read-only connectivity-state access MAY remain when a
+  bundled library needs it for scheduling; it does not let the app send or receive data.
 - **FR-002**: Development (debug) builds MAY declare internet access so the local bundler works.
 - **FR-003**: The release pipeline MUST fail if the final release permission list contains
   internet access, and MUST report which permission caused the failure.
@@ -147,6 +148,8 @@ configuration, and confirm install, tests and the Android build still succeed.
   app MUST show the same messages as today and keep manual selection available.
 - **FR-009**: The repository MUST NOT contain an iOS project or iOS-only configuration and code
   paths.
+- **FR-009a**: The repository MUST NOT contain stale build outputs that could end up in an APK
+  (today a JS bundle from October 2026 is committed under the Android assets).
 - **FR-010**: The README MUST include a short section showing how anyone can verify that the
   release APK does not declare internet access.
 - **FR-011**: Every check in FR-003 and FR-005 MUST also be runnable locally by a contributor

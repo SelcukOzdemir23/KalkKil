@@ -13,6 +13,17 @@ Services or any proprietary library while location suggestion keeps working on p
 without Google services; remove the unused iOS project; README shows how to verify the claim.
 Out of scope: F-Droid submission, reproducible builds, any UI redesign."
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: When do the privacy checks (no internet permission, no Google component) run
+  automatically? → A: Always in the release pipeline; on pull requests only when Android
+  native files or the dependency manifests change; and locally with one command.
+- Q: On Android 12+, if the user grants only approximate location, does the app still suggest a
+  district? → A: Yes. Precise location is requested but not required; an approximate grant is
+  accepted and still produces a suggestion the user can confirm or change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Anyone can verify the app cannot go online (Priority: P1)
@@ -70,6 +81,9 @@ Firebase component is included.
    choose a district by hand without waiting.
 4. **Given** a change that adds a Google Play Services or Firebase component to the release
    build, **When** the release pipeline runs, **Then** it fails and names the component.
+5. **Given** Android 12+ and the user picks "Yaklaşık" (approximate) in the permission dialog,
+   **When** the app tries to suggest a district, **Then** a district is suggested and no
+   "permission denied" message appears.
 
 ---
 
@@ -101,6 +115,9 @@ configuration, and confirm install, tests and the Android build still succeed.
   the satellite fix alone must still produce a suggestion, as today.
 - A phone has neither satellite nor network location enabled: the app fails fast with the
   existing message instead of waiting for the full timeout.
+- The user grants only approximate location: the suggestion is made from the approximate fix;
+  in dense cities it may be a neighbouring district, which the user sees on screen and can
+  change with one tap. Making the suggestion itself more precise is feature 002, not this one.
 - A cached location (younger than 5 minutes) exists: it may be used, as today.
 - The release pipeline runs on a tag without signing secrets: the privacy checks still run and
   report before or alongside the signing failure.
@@ -122,6 +139,10 @@ configuration, and confirm install, tests and the Android build still succeed.
 - **FR-007**: District suggestion MUST keep today's behavior: coarse and precise requests start
   together and the first answer wins; a fix up to 5 minutes old may be reused; it never blocks
   onboarding; it only suggests, and the user's chosen district remains the source of times.
+- **FR-007a**: The app MUST request precise location but MUST accept an approximate-only grant
+  (Android 12+) as permission given, and MUST still produce a district suggestion from it.
+  Today an approximate-only grant is reported as "Konum izni reddedildi"; this feature fixes
+  that defect.
 - **FR-008**: When no location can be obtained (permission denied, location off, timeout), the
   app MUST show the same messages as today and keep manual selection available.
 - **FR-009**: The repository MUST NOT contain an iOS project or iOS-only configuration and code
@@ -130,6 +151,10 @@ configuration, and confirm install, tests and the Android build still succeed.
   release APK does not declare internet access.
 - **FR-011**: Every check in FR-003 and FR-005 MUST also be runnable locally by a contributor
   with one documented command.
+- **FR-012**: The checks in FR-003 and FR-005 MUST run automatically in the release pipeline on
+  every release, and on every pull request that changes Android native files or the dependency
+  manifests (`android/`, `package.json`, `package-lock.json`). Pull requests that change none of
+  these MUST NOT run them, to keep the free CI quota.
 
 ## Success Criteria *(mandatory)*
 
@@ -143,8 +168,8 @@ configuration, and confirm install, tests and the Android build still succeed.
   outdoors with location on, in at least 9 of 10 attempts.
 - **SC-004**: On a phone with Google services, the time to a district suggestion in onboarding
   is not more than 1 second slower than before this change (today: under ~2 seconds cold).
-- **SC-005**: A deliberately re-introduced internet permission or Google component makes the
-  release pipeline fail in 100% of runs.
+- **SC-005**: A deliberately re-introduced internet permission or Google component makes both
+  the pull-request check and the release pipeline fail in 100% of runs.
 - **SC-006**: All existing automated tests still pass, and no screen changes visually.
 
 ## Assumptions

@@ -11,7 +11,7 @@ A single position reported by the platform.
 |---|---|---|
 | `latitude` | number | −90 … 90 |
 | `longitude` | number | −180 … 180 |
-| `accuracy` | number | metres, ≥ 0 (horizontal accuracy as reported) |
+| `accuracy` | number | metres, ≥ 0 (horizontal accuracy as reported); −1 only when the platform reports none |
 | `provider` | `'gps' \| 'network' \| 'fused' \| 'cached'` | which source produced it |
 | `time` | number | epoch ms of the fix |
 

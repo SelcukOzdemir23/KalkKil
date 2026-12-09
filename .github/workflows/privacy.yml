@@ -43,7 +43,7 @@ jobs:
 
       # ubuntu-latest imajinda build.gradle'daki tam surumler yok.
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.1.0" "ndk;26.1.10909125"
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.1.0" "ndk;26.1.10909125"
 
       - name: Verify privacy
         run: npm run verify:privacy

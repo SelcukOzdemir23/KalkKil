@@ -85,50 +85,50 @@ constitution VIII asks for unit tests on pure helpers.
 
 **Independent Test**: quickstart.md "Mark (US1)" on API 34 and API 26/28.
 
-- [ ] T008 [P] [US1] Draw `assets/brand/mark.svg` from contracts/mark.md (Mark.rule,
+- [X] T008 [P] [US1] Draw `assets/brand/mark.svg` from contracts/mark.md (Mark.rule,
   Mark.ticks, Mark.node, Mark.safeZone in data-model.md). Include a light and a dark artboard,
   and keep the final optical offset noted in the file.
-- [ ] T009 [P] [US1] Add the palette colours `kk_ground_*`, `kk_ink_*` and `kk_accent_*` to
+- [X] T009 [P] [US1] Add the palette colours `kk_ground_*`, `kk_ink_*` and `kk_accent_*` to
   `android/app/src/main/res/values/colors.xml`, and set `ic_launcher_background` to the light
   ground. Delete `values/ic_launcher_background.xml`. Add `values-night/colors.xml` with
   `kk_splash_ground` (contracts/mark.md "Colours").
-- [ ] T010 [P] [US1] Write `__tests__/theme/native-colors.test.ts`: it parses
+- [X] T010 [P] [US1] Write `__tests__/theme/native-colors.test.ts`: it parses
   `android/app/src/main/res/values/colors.xml` and asserts the hex values equal
   `lightPalette`/`darkPalette` `background`, `ink` and `accent` in `src/theme/palette.ts`.
-- [ ] T011 [US1] Create the vector drawables in `android/app/src/main/res/drawable/` per the
+- [X] T011 [US1] Create the vector drawables in `android/app/src/main/res/drawable/` per the
   contracts/mark.md resource map:
   - `mark_foreground.xml`, `mark_monochrome.xml`
   - `mark_splash.xml`, `mark_splash_dark.xml`
   - `splash_background.xml`, `splash_background_dark.xml`
-- [ ] T012 [US1] Rewrite the adaptive icons with a `<monochrome>` layer:
+- [X] T012 [US1] Rewrite the adaptive icons with a `<monochrome>` layer:
   `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml`.
   Add the legacy vector icons `android/app/src/main/res/mipmap-anydpi/ic_launcher.xml` and
   `ic_launcher_round.xml` for API 24–25.
-- [ ] T013 [P] [US1] Rewrite `android/app/src/main/res/drawable/ic_notification.xml` as the
+- [X] T013 [P] [US1] Rewrite `android/app/src/main/res/drawable/ic_notification.xml` as the
   24 dp white silhouette (contracts/mark.md "Notification"). Set `smallIcon: 'ic_notification'`
   in every `android` block in `src/services/notifications.ts` (research decision 5).
-- [ ] T014 [US1] Define `AppTheme.Light` and `AppTheme.Dark` in
+- [X] T014 [US1] Define `AppTheme.Light` and `AppTheme.Dark` in
   `android/app/src/main/res/values/styles.xml`, with `windowBackground` set to
   `splash_background(_dark)`. Add `values-v31/styles.xml` with `windowSplashScreenBackground`
   and `windowSplashScreenAnimatedIcon`. Point the manifest theme to `AppTheme.Light` in
   `android/app/src/main/AndroidManifest.xml`.
-- [ ] T015 [US1] Implement `ThemeClock.isNight` in
+- [X] T015 [US1] Implement `ThemeClock.isNight` in
   `android/app/src/main/java/com/kalkkil/theme/ThemeClock.kt`, per contracts/native-theme.md
   and data-model.md ThemeClock.isNight. It never throws; with no schedule it returns false.
-- [ ] T016 [P] [US1] Write `__tests__/theme/native-labels.test.ts`: assert `PRAYER_LABELS` in
+- [X] T016 [P] [US1] Write `__tests__/theme/native-labels.test.ts`: assert `PRAYER_LABELS` in
   `src/i18n/tr.ts` contains "Güneş" and "Akşam" (among the six labels), the constants
   `ThemeClock.kt` matches
   (contracts/native-theme.md).
-- [ ] T017 [US1] Call `setTheme(...)` from `ThemeClock` before `super.onCreate` in
+- [X] T017 [US1] Call `setTheme(...)` from `ThemeClock` before `super.onCreate` in
   `android/app/src/main/java/com/kalkkil/MainActivity.kt`. On API 33+ also call
   `splashScreen.setSplashScreenTheme(...)`.
-- [ ] T018 [US1] Redesign the widget per the contracts/native-theme.md "Widget" table:
+- [X] T018 [US1] Redesign the widget per the contracts/native-theme.md "Widget" table:
   - layout `android/app/src/main/res/layout/widget_prayer_times.xml`: palette colours, a 16 dp
     mark, a `monospace` countdown, `@string/widget_remaining`
   - backgrounds `drawable/widget_background_light.xml` and `widget_background_dark.xml`
   - string `widget_remaining` in `values/strings.xml`
   - delete `widget_background.xml`
-- [ ] T019 [US1] In `android/app/src/main/java/com/kalkkil/widget/PrayerWidgetProvider.kt`
+- [X] T019 [US1] In `android/app/src/main/java/com/kalkkil/widget/PrayerWidgetProvider.kt`
   `render`, choose the background, text colours and mark variant from `ThemeClock.isNight`.
 - [ ] T020 [US1] Build both variants (`cd android && ./gradlew assembleDebug assembleRelease`),
   then run quickstart.md "Mark (US1)" on API 34, on API 26 or 28 (pre-12 splash, adaptive

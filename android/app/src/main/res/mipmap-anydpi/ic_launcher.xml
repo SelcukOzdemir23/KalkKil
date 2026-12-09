@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eski tip launcher ikonu (kare zemin). API 24–25; 26+ uyarlanabilir ikonu (mipmap-anydpi-v26) kullanır. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+  <path android:fillColor="@color/kk_ground_light" android:pathData="M0,0h72v72h-72z" />
+  <group android:translateX="-18" android:translateY="-18">
+  </group>
+</vector>

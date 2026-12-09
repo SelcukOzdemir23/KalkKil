@@ -1,9 +1,29 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+    <!--
+      Uygulama teması iki varyantlı: MainActivity, ThemeClock ile güneşe göre
+      (Güneş'ten önce ve Akşam'dan sonra koyu) birini seçer. Pencere zemini
+      splash'tir: JS ilk kareyi çizene kadar zemin ve ortada işaret görünür.
+    -->
+    <style name="AppTheme.Base" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>
+
+    <style name="AppTheme.Light" parent="AppTheme.Base">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:statusBarColor">@color/kk_ground_light</item>
+        <item name="android:navigationBarColor">@color/kk_ground_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="AppTheme.Dark" parent="AppTheme.Base">
+        <item name="android:windowBackground">@drawable/splash_background_dark</item>
+        <item name="android:statusBarColor">@color/kk_ground_dark</item>
+        <item name="android:navigationBarColor">@color/kk_ground_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- Manifest teması. API 31 öncesi açık temayla aynı; v31'de splash zemini farklı. -->
+    <style name="AppTheme.Launch" parent="AppTheme.Light" />
 
 </resources>

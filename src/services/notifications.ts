@@ -18,6 +18,8 @@ import {getNotificationTiming, getPrayerNotificationEnabled} from './storage';
 import {getUpcomingDays} from './upcoming-days';
 
 const CHANNEL_ID = 'prayer-times-channel';
+/** Durum çubuğu ikonu: KalkKıl işaretinin beyaz silueti (res/drawable/ic_notification.xml). */
+const SMALL_ICON = 'ic_notification';
 
 /**
  * Kaç gün ileriye bildirim kurulur.
@@ -89,6 +91,7 @@ export async function schedulePrayerNotifications(
           body,
           android: {
             channelId: CHANNEL_ID,
+            smallIcon: SMALL_ICON,
             importance: AndroidImportance.HIGH,
             pressAction: {id: 'default'},
           },
@@ -115,6 +118,7 @@ export async function sendTestNotification(): Promise<void> {
     body: 'Bildirimler sorunsuz çalışıyor!',
     android: {
       channelId: CHANNEL_ID,
+      smallIcon: SMALL_ICON,
       importance: AndroidImportance.HIGH,
       pressAction: {id: 'default'},
     },

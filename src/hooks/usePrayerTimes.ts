@@ -76,7 +76,10 @@ export function usePrayerTimes(): UsePrayerTimesResult {
     (times: DailyTimes, nextEntries: PrayerEntry[]) => {
       setDailyTimes(times);
       setKerahatWindows(computeKerahatWindows(times));
-      setSunTimes({sunrise: times.sunrise, sunset: times.sunset});
+      // Tema Güneş ile Akşam vakti arasında açık. Gerçek gün batımı yerine
+      // Akşam vakti kullanılır: splash ve widget (ThemeClock.kt) yalnızca
+      // vakit planını bilir, üçü aynı anda döner.
+      setSunTimes({sunrise: times.sunrise, sunset: times.maghrib});
       setEntries(nextEntries);
       setError(null);
     },

@@ -11,10 +11,14 @@ object ThemeClock {
 
 - Reads `KalkKilWidgetPrefs.all_times` and `all_timestamps`, the parallel arrays written by
   `syncWidget`.
-- Finds the `Güneş` and `Akşam` entries whose local date (Europe/Istanbul, the device zone) is
-  today's date.
-- Returns false when there is no schedule or no entries for today. This matches JS: light while
-  the times are unknown.
+- Looks at the nearest `Güneş`/`Akşam` transition. If the last transition before `now` is
+  Akşam, it is night; if it is Güneş, it is day. If there is no earlier transition (after Yatsı
+  the schedule starts tomorrow), it is night when the next transition is Güneş. Transitions
+  more than a day away are ignored.
+- Returns false when there is no usable schedule. This matches JS: light while the times are
+  unknown.
+- JS uses the same instants: `usePrayerTimes` passes Güneş and **Akşam** (not astronomical
+  sunset) to `isNightAt`, so the app, the splash and the widget switch together.
 - Never throws. A malformed preference counts as "no schedule".
 
 The labels come from `PRAYER_LABELS` in `src/i18n/tr.ts` ("Güneş", "Akşam"). Kotlin keeps them
@@ -30,8 +34,10 @@ onCreate:
   super.onCreate(null)
 ```
 
-The manifest theme stays `AppTheme.Light`. It is what the system uses before `onCreate` on API
-31–32 and on the very first launch.
+The manifest theme is `AppTheme.Launch`, a child of `AppTheme.Light`. On API 31+ its splash
+background is `kk_splash_ground`, which follows system night mode. The system uses it before
+`onCreate` on API 31–32 and on the very first launch. `AppTheme.Light` and `AppTheme.Dark`
+carry fixed grounds, so `setSplashScreenTheme` on API 33+ stores a sun-based splash.
 
 ## Widget
 

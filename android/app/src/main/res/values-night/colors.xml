@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sistem gece ayarındayken splash zemini (yalnızca API 31–32 ilk karesi için). -->
+<resources>
+  <color name="kk_splash_ground">@color/kk_ground_dark</color>
+</resources>

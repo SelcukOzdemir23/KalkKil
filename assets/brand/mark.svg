@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  KalkKıl işareti: Gün Çizgisi'nin özü.
+  Dikey cetvel, altı vakit için altı çentik (uzun/kısa), Akşam hizasında
+  tek çini yeşili kare düğüm. 108 × 108 uyarlanabilir ikon tuvali; her şey
+  merkezli Ø66 güvenli dairenin içinde (ince halka yalnızca bu dosyada,
+  kılavuz olarak çizilir; Android kaynaklarına girmez).
+
+  Optik denge: grup (x 42–62) tuval merkezinin 2 birim solunda durur;
+  düğüm ve cetvel sağda, çentikler solda. Ölçüler:
+  specs/003-design-direction/contracts/mark.md
+
+  Sol: açık varyant (launcher, açık splash). Sağ: koyu varyant (koyu splash,
+  koyu widget). Renkler src/theme/palette.ts ile aynıdır.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="108" viewBox="0 0 216 108">
+  <!-- açık -->
+  <g transform="translate(0 0)">
+    <rect width="108" height="108" fill="#E6E8E1"/>
+    <circle cx="54" cy="54" r="33" fill="none" stroke="#101C19" stroke-opacity="0.08" stroke-width="0.5"/>
+    <g fill="#101C19">
+      <rect x="55.5" y="30" width="3" height="48"/>
+      <rect x="42" y="31" width="12" height="2"/>
+      <rect x="47" y="39.8" width="7" height="2"/>
+      <rect x="42" y="48.6" width="12" height="2"/>
+      <rect x="47" y="57.4" width="7" height="2"/>
+      <rect x="42" y="66.2" width="12" height="2"/>
+      <rect x="47" y="75" width="7" height="2"/>
+    </g>
+    <rect x="52" y="62.2" width="10" height="10" fill="#186A5E"/>
+  </g>
+  <!-- koyu -->
+  <g transform="translate(108 0)">
+    <rect width="108" height="108" fill="#0B1211"/>
+    <circle cx="54" cy="54" r="33" fill="none" stroke="#E3E6DD" stroke-opacity="0.08" stroke-width="0.5"/>
+    <g fill="#E3E6DD">
+      <rect x="55.5" y="30" width="3" height="48"/>
+      <rect x="42" y="31" width="12" height="2"/>
+      <rect x="47" y="39.8" width="7" height="2"/>
+      <rect x="42" y="48.6" width="12" height="2"/>
+      <rect x="47" y="57.4" width="7" height="2"/>
+      <rect x="42" y="66.2" width="12" height="2"/>
+      <rect x="47" y="75" width="7" height="2"/>
+    </g>
+    <rect x="52" y="62.2" width="10" height="10" fill="#55B9A7"/>
+  </g>
+</svg>

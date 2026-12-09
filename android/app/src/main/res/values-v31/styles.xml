@@ -1,0 +1,37 @@
+<resources>
+
+    <!--
+      Android 12+ sistem splash'i. Açılış ikonunun arkasında ayrı zemin yok:
+      mark_splash 288 dp tuvalde, Ø192 dairenin içinde çizilir.
+      Manifest teması AppTheme.Launch. API 33+ MainActivity bir sonraki açılış
+      için setSplashScreenTheme ile güneşe göre AppTheme.Light/Dark'ı kaydeder;
+      kayıt yokken (ilk açılış, API 31–32) Launch'ın zemini kk_splash_ground,
+      yani sistemin gece ayarıdır.
+    -->
+    <style name="AppTheme.Base" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    </style>
+
+    <style name="AppTheme.Light" parent="AppTheme.Base">
+        <item name="android:windowBackground">@color/kk_ground_light</item>
+        <item name="android:windowSplashScreenBackground">@color/kk_ground_light</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/mark_splash</item>
+        <item name="android:statusBarColor">@color/kk_ground_light</item>
+        <item name="android:navigationBarColor">@color/kk_ground_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="AppTheme.Dark" parent="AppTheme.Base">
+        <item name="android:windowBackground">@color/kk_ground_dark</item>
+        <item name="android:windowSplashScreenBackground">@color/kk_ground_dark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/mark_splash_dark</item>
+        <item name="android:statusBarColor">@color/kk_ground_dark</item>
+        <item name="android:navigationBarColor">@color/kk_ground_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="AppTheme.Launch" parent="AppTheme.Light">
+        <item name="android:windowSplashScreenBackground">@color/kk_splash_ground</item>
+    </style>
+
+</resources>

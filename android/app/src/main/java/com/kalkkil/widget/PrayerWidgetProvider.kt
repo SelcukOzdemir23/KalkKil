@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.widget.RemoteViews
 import com.kalkkil.MainActivity
 import com.kalkkil.R
+import com.kalkkil.theme.ThemeClock
 
 /**
  * Ana ekran widget'i: siradaki vakit + canli geri sayim.
@@ -81,6 +82,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(R.id.widget_next_prayer, event?.name ?: "--")
 
+            applyTheme(context, views)
+
             if (event != null) {
                 // Chronometer base'i wall-clock degil, SystemClock.elapsedRealtime()
                 // tabanlidir: kalan sureyi bu saate ekleyerek veriyoruz.
@@ -110,6 +113,31 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_layout, pendingIntent)
 
             manager.updateAppWidget(widgetId, views)
+        }
+
+        /**
+         * Renkler uygulamanin temasiyla ayni kuralla secilir (ThemeClock):
+         * Gunes'ten once ve Aksam'dan sonra koyu. Widget bu iki vakitte zaten
+         * yeniden cizildigi icin ayri bir alarm gerekmez.
+         */
+        private fun applyTheme(context: Context, views: RemoteViews) {
+            val night = ThemeClock.isNight(context)
+            val ink = context.getColor(if (night) R.color.kk_ink_dark else R.color.kk_ink_light)
+            val muted = context.getColor(
+                if (night) R.color.kk_ink_muted_dark else R.color.kk_ink_muted_light,
+            )
+            views.setInt(
+                R.id.widget_layout,
+                "setBackgroundResource",
+                if (night) R.drawable.widget_background_dark else R.drawable.widget_background_light,
+            )
+            views.setImageViewResource(
+                R.id.widget_mark,
+                if (night) R.drawable.mark_widget_dark else R.drawable.mark_widget_light,
+            )
+            views.setTextColor(R.id.widget_next_prayer, ink)
+            views.setTextColor(R.id.widget_countdown, ink)
+            views.setTextColor(R.id.widget_remaining, muted)
         }
 
         /**

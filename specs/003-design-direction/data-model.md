@@ -48,7 +48,7 @@ Decides light or dark for the splash and the widget ([contracts/native-theme.md]
 
 | Output | Rule |
 |---|---|
-| `isNight` | true if `now` is before today's `Güneş` or at/after today's `Akşam`; false if no schedule for today |
+| `isNight` | last Güneş/Akşam transition before `now` is Akşam → true; Güneş → false; if none, next transition is Güneş → true; no transition within a day → false |
 
 The rule mirrors `isNightAt` in `src/theme/sun.ts`.
 

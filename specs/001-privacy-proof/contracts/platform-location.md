@@ -20,7 +20,8 @@ Behavior:
 2. If `maximumAge > 0` and a last-known fix from any enabled provider (that the granted
    permission may read) is younger than `maximumAge` → resolve it with `provider: 'cached'`.
 3. Choose the provider:
-   - `precise`: `gps`. Requires fine permission, else reject `PERMISSION_DENIED`.
+   - `precise`: `gps`. Requires fine permission before Android 12 (else reject
+     `PERMISSION_DENIED`); on Android 12+ coarse is enough and the OS coarsens the result.
    - `coarse`: `fused` (API 31+, if present and enabled), else `network`.
 4. If that provider does not exist or is disabled → reject `PROVIDER_UNAVAILABLE` immediately.
 5. Request one fix (API 30+: `getCurrentLocation`; API 24–29: `requestSingleUpdate`).

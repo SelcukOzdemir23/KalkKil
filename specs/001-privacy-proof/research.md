@@ -65,8 +65,10 @@ Measured on 2026-12-09 on `001-privacy-proof` with JDK 17 and Android SDK 36
 ## Decision 4: Accept approximate location
 
 - **Decision**: Request `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` together
-  (`requestMultiple`); permission is "given" if either is granted. With only coarse, run only
-  the coarse attempt.
+  (`requestMultiple`); permission is "given" if either is granted. Both attempts always run;
+  with only coarse on Android 12+ the OS coarsens the GPS fix, before 12 the native module
+  rejects the GPS attempt at once. (Revised during implementation: coarse-only providers gave
+  no fix on an emulator without a network provider, which is also the de-Googled case.)
 - **Rationale**: On targetSdk ≥ 31 Android requires both in one request for the "Yaklaşık"
   choice to appear; today only FINE is checked, so an approximate grant reads as denied
   (FR-007a). The interpretation is a pure function, unit-tested.

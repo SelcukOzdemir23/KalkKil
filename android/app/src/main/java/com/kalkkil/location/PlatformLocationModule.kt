@@ -60,14 +60,17 @@ class PlatformLocationModule(reactContext: ReactApplicationContext) :
             promise.reject(PERMISSION_DENIED, "Konum izni yok")
             return
         }
-        if (precise && !fine) {
+        // Android 12+ yalnızca yaklaşık izinle de GPS'e izin verir ve sonucu
+        // kendisi kabalaştırır; daha eskilerde GPS hassas izin ister.
+        val gpsAllowed = fine || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        if (precise && !gpsAllowed) {
             promise.reject(PERMISSION_DENIED, "Hassas konum izni yok")
             return
         }
 
         try {
             if (maximumAge > 0) {
-                val cached = freshestLastKnown(manager, fine, maximumAge)
+                val cached = freshestLastKnown(manager, gpsAllowed, maximumAge)
                 if (cached != null) {
                     promise.resolve(toMap(cached, "cached"))
                     return
@@ -105,13 +108,13 @@ class PlatformLocationModule(reactContext: ReactApplicationContext) :
 
     /**
      * En taze son bilinen konum, `maximumAge`'den gençse.
-     * Yalnızca kaba izin varken GPS sağlayıcısı sorulmaz (Android 12 öncesi hata verir).
+     * Android 12 öncesinde yalnızca kaba izin varken GPS sağlayıcısı sorulmaz (hata verir).
      */
     @SuppressLint("MissingPermission")
-    private fun freshestLastKnown(manager: LocationManager, fine: Boolean, maximumAge: Long): Location? {
+    private fun freshestLastKnown(manager: LocationManager, gpsAllowed: Boolean, maximumAge: Long): Location? {
         val now = System.currentTimeMillis()
         return manager.getProviders(true)
-            .filter { fine || it != LocationManager.GPS_PROVIDER }
+            .filter { gpsAllowed || it != LocationManager.GPS_PROVIDER }
             .mapNotNull { provider ->
                 try {
                     manager.getLastKnownLocation(provider)

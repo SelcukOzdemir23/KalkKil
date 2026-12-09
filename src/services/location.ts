@@ -125,14 +125,14 @@ export async function getCurrentLocation(): Promise<LocationResult> {
   }
 
   try {
-    // Kaba (ağ/fused) ve hassas (GPS) istekler aynı anda başlar; ilk cevap
-    // yeterli. İlçe eşleştirmesi için sokak hassasiyeti gerekmiyor. Yalnızca
-    // yaklaşık izin varsa GPS denenmez.
-    const attempts = [getPosition('coarse', 6000)];
-    if (permission === 'precise') {
-      attempts.push(getPosition('precise', 15000));
-    }
-    const result = await firstFulfilled(attempts);
+    // Kaba (ağ/fused) ve GPS istekleri aynı anda başlar; ilk cevap yeterli.
+    // İlçe eşleştirmesi için sokak hassasiyeti gerekmiyor. Yalnızca yaklaşık
+    // izin varsa Android 12+ GPS sonucunu kendisi kabalaştırır; daha eski
+    // sürümlerde native modül GPS denemesini hemen reddeder.
+    const result = await firstFulfilled([
+      getPosition('coarse', 6000),
+      getPosition('precise', 15000),
+    ]);
     return {success: true, ...result};
   } catch {
     return {success: false, error: LOCATION_MESSAGES.unavailable};

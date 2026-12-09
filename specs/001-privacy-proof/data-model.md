@@ -36,7 +36,7 @@ If every attempt rejects, the user sees the existing
 | Value | From (fine, coarse) | Attempts run |
 |---|---|---|
 | `precise` | fine granted | coarse + precise, raced |
-| `approximate` | fine denied, coarse granted | coarse only |
+| `approximate` | fine denied, coarse granted | coarse + precise, raced; on Android 12+ the OS coarsens the GPS result, before 12 the precise attempt rejects `PERMISSION_DENIED` at once |
 | `denied` | neither | none |
 
 Derived by a pure function (`src/domain/location-permission.ts`), unit-tested.

@@ -63,7 +63,7 @@ export const lightPalette: Palette = {
   successSoft: 'rgba(47, 107, 69, 0.12)',
 
   compassNorth: '#186A5E',
-  compassSouth: '#8A8570',
+  compassSouth: '#86816C',
   needle: '#186A5E',
 
   overlay: 'rgba(16, 28, 25, 0.55)',

@@ -19,6 +19,19 @@ export const radius = {
   full: 999,
 } as const;
 
+/** En küçük dokunma hedefi (dp). Anayasa VII ve DESIGN.md "Erişilebilirlik". */
+export const touchTarget = 48;
+
+/**
+ * Sistem yazı ölçeğinin üst sınırı. Yalnızca zaten büyük olan iki varyant
+ * sınırlanır: %200'de 96 sp'lik bir geri sayım 360 dp genişliğe sığmaz.
+ * Diğer varyantlar sınırsız büyür.
+ */
+export const fontScaleCap: Partial<Record<TextVariant, number>> = {
+  numeric: 1.5,
+  measure: 1.5,
+};
+
 export const motion = {
   fast: 140,
   base: 220,
@@ -58,8 +71,9 @@ export type TextVariant =
  * mobilde en sık görülen varsayılan. Uygulama bir ölçü aleti gibi okunsun
  * istendiği için grotesk + mono seçildi.
  *
- * `label` büyük harfe çevrilir (textTransform): küçük plastik etiketler,
- * almanak başlığı değil.
+ * `label` büyük harfle gösterilir: küçük plastik etiketler, almanak başlığı
+ * değil. Büyütme `textTransform` ile yapılmaz (Türkçe kuralı bilinmiyor,
+ * "YENILE" çıkıyor); `ui/Text` metni `upperTr` ile çevirir.
  */
 export const typography: Record<TextVariant, TextStyle> = {
   display: {
@@ -87,7 +101,6 @@ export const typography: Record<TextVariant, TextStyle> = {
     fontSize: 10.5,
     lineHeight: 14,
     letterSpacing: 1.1,
-    textTransform: 'uppercase',
   },
   numeric: {
     fontFamily: mono,

@@ -1,0 +1,26 @@
+# Device validation: Design Direction (003)
+
+**Purpose**: Each row is a behaviour that only a device or emulator can show (constitution VIII).
+Fill in the result, the device or API level and the screenshot path. ✅ means it was seen working;
+❌ means it was seen failing, with a note.
+
+| # | Check | Device / API | Result | Evidence / note |
+|---|---|---|---|---|
+| 1 | Launcher icon shows the mark on the stone-green ground (normal and round) | API 34 | | |
+| 2 | Themed icon (Android 13+) shows the monochrome mark | API 34 | | |
+| 3 | Legacy launcher icon (`mipmap-anydpi`) shows the same mark | API 25 | | |
+| 4 | Splash at noon: light ground, mark, no flash before the app | API 34 | | |
+| 5 | Splash after Akşam (second cold start): dark ground, no flash | API 34 | | |
+| 6 | Splash light/dark through `windowBackground` | API 26 or 28 | | |
+| 7 | API 31–32 residual: the first splash frame follows system night mode (known, research decision 4) | API 31/32 if available | | |
+| 8 | Notification small icon is the mark silhouette, not a white square | API 34 | | |
+| 9 | Widget on a light wallpaper: palette colours, mark, readable | API 34 | | |
+| 10 | Widget on a dark wallpaper: readable | API 34 | | |
+| 11 | Widget switches theme at Güneş and at Akşam | API 34 | | |
+| 12 | Theme switch at sunrise/sunset while a screen is open: no wrong-colour flash | API 34 | | |
+| 13 | Landscape qibla: dial and reading fully visible | API 34 | | |
+| 14 | Font scale 200%, 360 dp wide: Vakitler, Kıble, Ayarlar, onboarding without clipping | API 34 | | |
+| 15 | `tools/check-touch-targets.mjs` reports nothing on every screen | API 34 | | |
+| 16 | Animations off: no modal scale, compass follows directly | API 34 | | |
+| 17 | TalkBack: read the next prayer and its countdown, change the district (SC-006) | phone | | owner |
+| 18 | Five people unfamiliar with the app: ≥ 4 do not call it "like every other prayer app" (SC-007) | — | | owner |

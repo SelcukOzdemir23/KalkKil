@@ -22,7 +22,7 @@ constitution VIII asks for unit tests on pure helpers.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `specs/003-design-direction/checklists/device-validation.md` with rows for:
+- [X] T001 Create `specs/003-design-direction/checklists/device-validation.md` with rows for:
   - launcher, themed icon, legacy icon (API 26/28)
   - splash light/dark, API 34 and API 26/28; note the API 31–32 residual from
     research decision 4
@@ -32,7 +32,7 @@ constitution VIII asks for unit tests on pure helpers.
   - theme switch at sunrise/sunset while a screen is open, with no wrong-colour flash
   - font scale 200% on each screen
   - TalkBack walk-through; reduced motion
-- [ ] T002 [P] Remove stale assets and confirm nothing references them (`grep` in `android/` and
+- [X] T002 [P] Remove stale assets and confirm nothing references them (`grep` in `android/` and
   `src/`), as listed in research.md "Code findings":
   - `assets/images/`
   - `android/app/src/main/res/icon_temp.png`
@@ -46,7 +46,7 @@ constitution VIII asks for unit tests on pure helpers.
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T003 Revise `docs/DESIGN.md` first (FR-013):
+- [X] T003 Revise `docs/DESIGN.md` first (FR-013):
   - new "İşaret" section (geometry and colours from contracts/mark.md; do/don't list: no gold,
     crescent, mosque silhouette, arabesque, gradient, generic AI style)
   - "Glifler" section replacing the lucide line (rules from contracts/glyphs.md)
@@ -57,9 +57,9 @@ constitution VIII asks for unit tests on pure helpers.
   - pre-ship checklist item 7 → 48 dp, plus items for screen reader, 200% font and reduced
     motion
   - update "Bilinen eksikler"
-- [ ] T004 [P] Add `touchTarget: 48` and `fontScaleCap` (`data-model.md` Tokens) to
+- [X] T004 [P] Add `touchTarget: 48` and `fontScaleCap` (`data-model.md` Tokens) to
   `src/theme/tokens.ts`. Remove `textTransform: 'uppercase'` from the `label` variant.
-- [ ] T005 [P] Write `__tests__/i18n/casing.test.ts` with these cases:
+- [X] T005 [P] Write `__tests__/i18n/casing.test.ts` with these cases:
   - "Yenile"→"YENİLE"
   - "Bildirimler"→"BİLDİRİMLER"
   - "Kıble"→"KIBLE"
@@ -67,9 +67,9 @@ constitution VIII asks for unit tests on pure helpers.
   - non-Turkish letters unchanged
 
   Then implement `upperTr` in `src/i18n/casing.ts` (research decision 7).
-- [ ] T006 Apply `upperTr` to string children of the `label` variant in `src/ui/Text.tsx`. Apply
+- [X] T006 Apply `upperTr` to string children of the `label` variant in `src/ui/Text.tsx`. Apply
   `maxFontSizeMultiplier` from `fontScaleCap` for the `numeric` and `measure` variants.
-- [ ] T007 [P] Write `__tests__/theme/contrast.test.ts`. It composites rgba palette colours over
+- [X] T007 [P] Write `__tests__/theme/contrast.test.ts`. It composites rgba palette colours over
   `background` and `surface`, then asserts:
   - ≥4.5:1 for `ink`, `inkMuted` and `accent` as text
   - ≥3:1 for `inkSubtle` and `hairlineStrong` as graphics

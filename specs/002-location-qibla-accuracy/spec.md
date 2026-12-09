@@ -36,6 +36,12 @@ Findings that motivate this feature (code review and 001 emulator validation, 20
 - Q: For the 208 districts Diyanet does not publish separately, province times or the
   district's own location? → A: The district's own location (owner: "daha doğru olsun,
   çelişebiliriz"). Constitution amended to v1.1.0 (Principle II).
+- Q: Should the app notice when the user is in another district (travel)? → A: Yes, on app
+  open only: if permission is granted, read a position quietly and, if it falls in another
+  district, show a banner offering the change. No background location, no automatic switch.
+- Q: Which open data for district boundaries and district locations? → A: OpenStreetMap
+  (ODbL). Attribution "© OpenStreetMap katkıcıları" in README and the app; the derived
+  boundary file is shared under ODbL.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,6 +74,10 @@ uncertain positions the user is offered alternatives.
    it is marked uncertain and the user is told that precise location gives a surer answer.
 5. **Given** the user taps "Yenile" in Settings after moving, **When** the position is read,
    **Then** a fresh position is used, never a cached one, and the new district is suggested.
+6. **Given** location permission is granted and the selected district is Kadıköy, **When**
+   the user opens the app in Çankaya, **Then** a banner says "Çankaya, Ankara'da
+   görünüyorsun" with a "Değiştir" action; tapping it switches the district, dismissing it
+   keeps Kadıköy. The district never changes without the user's tap.
 
 ---
 
@@ -143,6 +153,12 @@ building edge measured on a map) within the target tolerance.
   suggestion lists every district the radius touches, nearest first.
 - "Yenile" with location off or no fresh fix: the existing message appears; the cached
   position is not silently used.
+- Travel check without permission, with location off, or without a fix within a few seconds:
+  nothing is shown; the app never asks for permission on open.
+- Travel check lands in an uncertain spot (border, accuracy radius crosses districts): no
+  banner; only a certain result in a different district triggers it.
+- User dismisses the travel banner: it is not shown again for that same district until the
+  position moves to yet another district or the app is restarted next day.
 - Compass near a strong magnet or inside a car: marked unreliable rather than guessing.
 - Phone held vertically (screen facing the user): the heading still follows where the top of
   the phone points, or the screen asks the user to hold it flatter.
@@ -161,6 +177,10 @@ building edge measured on a map) within the target tolerance.
   districts (nearest first) to choose with one tap.
 - **FR-004**: "Yenile" in Settings MUST request a fresh position and MUST NOT use a cached one.
   The onboarding suggestion MAY use a recent position as today.
+- **FR-004a**: When the app is opened and location permission is already granted, it MUST
+  read a position in the foreground without blocking the screen; if the position certainly
+  lies in a district other than the selected one, it MUST show a banner offering to switch.
+  It MUST NOT switch on its own, request permission, or read location in the background.
 - **FR-005**: For a district without its own Diyanet times, the app MUST show a short note
   that the times are calculated for this district and may differ from the Diyanet app by a
   minute or two, on the screens where the district is shown.
@@ -175,9 +195,10 @@ building edge measured on a map) within the target tolerance.
   when the compass reports low accuracy or a disturbed field.
 - **FR-009**: Without a compass sensor, the qibla screen MUST still show the bearing in
   degrees and a short explanation.
-- **FR-010**: The data that defines district areas MUST be under a license compatible with
-  the app's free distribution, MUST be attributed in the app's documentation, and MUST record
-  its source and date.
+- **FR-010**: District areas and the location of the 208 calculated districts MUST come from
+  OpenStreetMap (ODbL). The app MUST show "© OpenStreetMap katkıcıları" where it states its
+  sources, README MUST carry the same attribution, the derived boundary file MUST be published
+  in the repository under ODbL, and its OSM extract date MUST be recorded.
 - **FR-011**: All new user-facing text MUST come from the Turkish i18n resources.
 
 ### Key Entities
@@ -209,17 +230,23 @@ building edge measured on a map) within the target tolerance.
   reference bearing within 5°.
 - **SC-006**: After "Yenile" at a new place, the new district is suggested in 100% of tries
   (emulator and phone).
+- **SC-006a**: With the selected district Kadıköy and the phone placed in Çankaya, the
+  banner appears within 10 seconds of opening the app; with the phone in Kadıköy, it never
+  appears.
 - **SC-007**: The suggestion still appears no slower than after 001 (warm path median within
   +100 ms of 26 ms on the emulator).
 
 ## Assumptions
 
-- Open district boundary data for Turkey exists under a license compatible with an MIT app
-  and fits on the phone at a reasonable size (target: adds under 2 MB to the APK).
+- OpenStreetMap's Turkish district boundaries (admin level 6) are complete enough for all
+  districts in the app, and a simplified copy fits on the phone at a reasonable size (target:
+  adds under 2 MB to the APK). Districts missing in OSM fall back to nearest and are
+  listed in the data build report.
+- ODbL applies to the derived boundary database only; the app's code stays MIT.
 - Whether Diyanet publishes a district is the one already recorded in the district list
   (`approximate` flag); this feature does not collect new Diyanet data.
-- The district location for the 208 calculated districts can come from the same open
-  boundary source as FR-010 (e.g. its administrative centre), so no second data source is
+- The district location for the 208 calculated districts is the OSM administrative centre
+  of that district (falling back to a point inside its boundary), so no second source is
   needed.
 - Public claims ("Diyanet ile aynı dakika" in README/AGENTS) are reworded during this
   feature to say "where Diyanet publishes".

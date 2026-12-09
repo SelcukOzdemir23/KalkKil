@@ -1,7 +1,9 @@
 import React from 'react';
-import {Pressable, ActivityIndicator, ViewStyle} from 'react-native';
+import {ActivityIndicator, ViewStyle} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
 import {Text} from './Text';
+import {Touchable} from './Touchable';
+import {touchTarget} from '../theme/tokens';
 
 type ButtonVariant = 'primary' | 'ghost';
 
@@ -32,14 +34,16 @@ export function Button({
   const isPrimary = variant === 'primary';
 
   return (
-    <Pressable
+    <Touchable
       onPress={onPress}
       disabled={disabled || busy}
       accessibilityRole="button"
-      accessibilityState={{disabled: disabled || busy}}
-      style={({pressed}) => ({
-        ...style,
-        paddingVertical: spacing.lg - 2,
+      accessibilityLabel={label}
+      accessibilityState={{disabled: disabled || busy, busy}}
+      style={style}
+      contentStyle={({pressed}) => ({
+        minHeight: touchTarget,
+        paddingVertical: spacing.md,
         paddingHorizontal: spacing.xl,
         borderRadius: radius.sm,
         alignItems: 'center',
@@ -63,6 +67,6 @@ export function Button({
           {label}
         </Text>
       )}
-    </Pressable>
+    </Touchable>
   );
 }

@@ -146,22 +146,22 @@ version from the build, landscape qibla, distinct onboarding rows.
 
 ### Phase A part
 
-- [ ] T021 [P] [US2] Implement `src/ui/Glyph.tsx` with the 9 glyphs per contracts/glyphs.md
+- [X] T021 [P] [US2] Implement `src/ui/Glyph.tsx` with the 9 glyphs per contracts/glyphs.md
   (data-model.md Glyph.name, Glyph.size, Glyph.tone). Glyphs are decorative by default.
-- [ ] T022 [P] [US2] Write `__tests__/ui/glyph.test.tsx`. With react-test-renderer it renders
+- [X] T022 [P] [US2] Write `__tests__/ui/glyph.test.tsx`. With react-test-renderer it renders
   each `GlyphName` at sizes 16, 20 and 24 in both themes, and asserts the stroke colours are
   palette values and every path uses square caps.
-- [ ] T023 [US2] Change `src/components/AlertModal.tsx`:
+- [X] T023 [US2] Change `src/components/AlertModal.tsx`:
   - add a `kind` prop (data-model.md AlertKind, default `info`) that shows the matching glyph
   - replace the lucide `AlertTriangle`
   - keep the optional `icon` prop working, because `HomeScreen` and 002's screens still pass
     it; T033 removes it
-- [ ] T024 [P] [US2] Set `versionName` in `android/app/build.gradle` to default to
+- [X] T024 [P] [US2] Set `versionName` in `android/app/build.gradle` to default to
   `package.json` `version` via `JsonSlurper`; `ANDROID_VERSION_NAME` still overrides it.
   Expose `appVersion` from `BuildConfig.VERSION_NAME` in `getConstants()` of
   `android/app/src/main/java/com/kalkkil/bridge/WidgetBridgeModule.kt`. Add `getAppVersion()`
   in `src/services/widget.ts`, with a `package.json` fallback for Jest (research decision 12).
-- [ ] T025 [US2] Write `__tests__/source/ui-rules.test.ts`, which parses `src/**/*.tsx` and
+- [X] T025 [US2] Write `__tests__/source/ui-rules.test.ts`, which parses `src/**/*.tsx` and
   `App.tsx` with the TypeScript compiler API (research decision 8). It fails on:
   - lucide imports
   - `JsxText` that contains a letter
@@ -194,6 +194,8 @@ version from the build, landscape qibla, distinct onboarding rows.
   - `src/features/onboarding/OnboardingScreen.tsx`
   - `src/features/location/DistrictCandidates.tsx`
   - `src/components/AlertModal.tsx` ("Tamam")
+  - `src/components/ErrorBoundary.tsx`
+  - `src/features/prayer-times/NextPrayerHero.tsx`
   - `src/services/notifications.ts` (test notification text)
 
   Remove those entries from the T025 allowlist.
@@ -237,18 +239,18 @@ version from the build, landscape qibla, distinct onboarding rows.
 
 ### Phase A part
 
-- [ ] T040 [P] [US3] Implement `src/ui/Touchable.tsx`, the only `Pressable` wrapper:
+- [X] T040 [P] [US3] Implement `src/ui/Touchable.tsx`, the only `Pressable` wrapper:
   - minHeight and minWidth from `touchTarget`; `hitSlop` for small visuals
   - required `accessibilityRole` and `accessibilityLabel`
 
   Rebuild `src/ui/Button.tsx` and `src/ui/Chip.tsx` on it.
-- [ ] T041 [P] [US3] Implement `src/hooks/useReducedMotion.ts` with
+- [X] T041 [P] [US3] Implement `src/hooks/useReducedMotion.ts` with
   `AccessibilityInfo.isReduceMotionEnabled` and the `reduceMotionChanged` listener. Add
   `__tests__/hooks/useReducedMotion.test.tsx` with a mocked `AccessibilityInfo`.
-- [ ] T042 [US3] Use `useReducedMotion` in `src/components/AlertModal.tsx`:
+- [X] T042 [US3] Use `useReducedMotion` in `src/components/AlertModal.tsx`:
   - replace the scale spring with a 180 ms opacity fade
   - no animation when motion is reduced (FR-012)
-- [ ] T043 [P] [US3] Write `tools/check-touch-targets.mjs`. It runs
+- [X] T043 [P] [US3] Write `tools/check-touch-targets.mjs`. It runs
   `adb shell uiautomator dump`, reads density from `adb shell wm density`, and lists clickable
   nodes under 48 dp. It exits with 1 if any are found (SC-005).
 

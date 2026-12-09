@@ -1,5 +1,5 @@
 module.exports = {
   preset: 'react-native',
-  // Yardımcı veri dosyaları test değil.
-  testPathIgnorePatterns: ['/node_modules/', '/__tests__/fixtures/'],
+  // Yalnızca *.test.* dosyaları test; __tests__ altındaki yardımcılar ve veri dosyaları değil.
+  testMatch: ['**/__tests__/**/*.test.[jt]s?(x)'],
 };

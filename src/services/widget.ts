@@ -4,6 +4,26 @@ import {PRAYER_LABELS} from '../i18n/tr';import {getUpcomingDays} from './upcomi
 
 const {PrayerWidgetBridge} = NativeModules;
 
+/**
+ * Yüklü derlemenin sürümü (`BuildConfig.VERSION_NAME`). Yerel modül yoksa
+ * (Jest) package.json'daki sürüm; ikisi build.gradle'da aynı kaynaktan gelir.
+ */
+export function getAppVersion(): string {
+  // Eski köprüde sabitler modülün alanıdır; yeni mimaride getConstants().
+  const constants: unknown =
+    PrayerWidgetBridge?.getConstants?.() ?? PrayerWidgetBridge;
+  if (
+    constants &&
+    typeof constants === 'object' &&
+    'appVersion' in constants &&
+    typeof constants.appVersion === 'string'
+  ) {
+    return constants.appVersion;
+  }
+  const {version} = require('../../package.json') as {version: string};
+  return version;
+}
+
 /** Widget'ın uygulama hiç açılmadan doğru kalacağı gün sayısı. */
 export const WIDGET_DAYS = 7;
 

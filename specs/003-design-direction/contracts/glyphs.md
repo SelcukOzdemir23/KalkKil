@@ -15,7 +15,7 @@
 |---|---|---|
 | `success` | (new) | horizontal rule with 5 ticks; a node at the right end |
 | `info` | (new) | vertical rule with a node above it, like a lowercase "i" built from a scale |
-| `warning` | AlertTriangle | vertical rule (y 4–15) with a square node below (y 18–22); 2 ticks on each side at the top |
+| `warning` | AlertTriangle | an exclamation mark built from the scale: vertical rule (y 3–14) and a 4.5 square node below it (y 17–21) |
 | `location` | MapPin | crosshair (two rules with a 6 gap in the middle) around a square node |
 | `qibla` | Compass | ring r 9 with 4 ticks (N, E, S, W) and a node near the ring at 151° |
 | `reminder` | Bell | vertical rule with 3 ticks; node at the top, like a timeline "next" |

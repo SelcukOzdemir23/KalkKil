@@ -98,11 +98,11 @@ Single React Native project: `src/`, `__tests__/`, `android/app/src/`, `tools/`,
 
 **Independent Test**: Fresh clone → `npm ci`, typecheck, lint, test, `assembleDebug` succeed; `git ls-files | grep -iE 'ios/|podfile|gemfile|index.android.bundle'` prints nothing.
 
-- [ ] T019 [P] [US3] Delete `ios/`, `Gemfile` and `.bundle/` with `git rm -r`
-- [ ] T020 [P] [US3] Delete the stale `android/app/src/main/assets/index.android.bundle` with `git rm` (FR-009a); keep `android/app/src/main/assets/fonts/`
-- [ ] T021 [US3] Run `npm uninstall @react-native-community/cli-platform-ios` and remove the `ios` script from `package.json`
-- [ ] T022 [P] [US3] In `.gitignore`, remove the Xcode/CocoaPods-only entries (keep shared `build/`), and add `android/app/src/main/assets/index.android.bundle`
-- [ ] T023 [US3] Search for leftover iOS paths (`grep -rn "ios\|IOS\|Platform.OS" src App.tsx README.md docs/*.md`) and remove iOS-only branches; keep Android guards that still have meaning (e.g. `notifications.ts` channel creation)
+- [X] T019 [P] [US3] Delete `ios/`, `Gemfile` and `.bundle/` with `git rm -r`
+- [X] T020 [P] [US3] Delete the stale `android/app/src/main/assets/index.android.bundle` with `git rm` (FR-009a); keep `android/app/src/main/assets/fonts/`
+- [X] T021 [US3] Run `npm uninstall @react-native-community/cli-platform-ios` and remove the `ios` script from `package.json`
+- [X] T022 [P] [US3] In `.gitignore`, remove the Xcode/CocoaPods-only entries (keep shared `build/`), and add `android/app/src/main/assets/index.android.bundle`
+- [X] T023 [US3] Search for leftover iOS paths (`grep -rn "ios\|IOS\|Platform.OS" src App.tsx README.md docs/*.md`) and remove iOS-only branches; keep Android guards that still have meaning (e.g. `notifications.ts` channel creation)
 
 **Checkpoint**: All three stories are independently done.
 

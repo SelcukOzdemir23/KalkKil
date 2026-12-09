@@ -21,6 +21,7 @@ Known gaps against the constitution (2026-12-09):
 | `docs/DESIGN.md` sets touch targets at 44dp; constitution requires 48dp | VII |
 | No permission explanations or "can reminders fire?" status | VI |
 | Unused `ios/` folder | Technical Constraints |
+| Hard-coded user-facing strings outside `src/i18n/tr.ts` (e.g. Settings alert titles) | VII |
 
 ## v1.5 (first public release, owner decision 2026-12-09)
 

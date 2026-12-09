@@ -22,7 +22,8 @@ found (all steps still run and report, so one run shows every problem).
 | Caller | Trigger | Arguments |
 |---|---|---|
 | Contributor | by hand | none |
-| `.github/workflows/privacy.yml` | `pull_request` touching `android/**`, `package.json`, `package-lock.json`; `workflow_dispatch` | none |
+| `.github/workflows/privacy.yml` | `pull_request` touching `android/**`, `package.json`, `package-lock.json`, `tools/verify-privacy.sh`, `.github/workflows/privacy.yml`; `workflow_dispatch` | none |
+| `.github/workflows/release.yml` | before "Decode keystore" | none |
 | `.github/workflows/release.yml` | after `assembleRelease`, before upload | `--apk android/app/build/outputs/apk/release/app-release.apk` |
 
 ## README contract (FR-010)

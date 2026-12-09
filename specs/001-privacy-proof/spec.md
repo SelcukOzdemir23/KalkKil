@@ -132,8 +132,9 @@ configuration, and confirm install, tests and the Android build still succeed.
 - **FR-002**: Development (debug) builds MAY declare internet access so the local bundler works.
 - **FR-003**: The release pipeline MUST fail if the final release permission list contains
   internet access, and MUST report which permission caused the failure.
-- **FR-004**: The release build MUST NOT include any Google Play Services or Firebase component
-  or any other proprietary library.
+- **FR-004**: The release build MUST NOT include any Google Play Services, Google Play or
+  Firebase component. Any other new dependency is checked for a free license when it is added
+  (constitution Principle I).
 - **FR-005**: The release pipeline MUST fail if such a component is present, and MUST name it.
 - **FR-006**: District suggestion from the phone's location MUST work on phones with and without
   Google services, using only the location features built into Android.
@@ -156,7 +157,8 @@ configuration, and confirm install, tests and the Android build still succeed.
   with one documented command.
 - **FR-012**: The checks in FR-003 and FR-005 MUST run automatically in the release pipeline on
   every release, and on every pull request that changes Android native files or the dependency
-  manifests (`android/`, `package.json`, `package-lock.json`). Pull requests that change none of
+  manifests or the check itself (`android/`, `package.json`, `package-lock.json`,
+  `tools/verify-privacy.sh`, `.github/workflows/privacy.yml`). Pull requests that change none of
   these MUST NOT run them, to keep the free CI quota.
 
 ## Success Criteria *(mandatory)*
@@ -165,7 +167,7 @@ configuration, and confirm install, tests and the Android build still succeed.
 
 - **SC-001**: Listing the release APK's permissions with the README command prints no internet
   permission (0 matches).
-- **SC-002**: The release build contains 0 Google Play Services, Firebase or other proprietary
+- **SC-002**: The release build contains 0 Google Play Services, Google Play or Firebase
   components.
 - **SC-003**: On a phone without Google services, district suggestion succeeds within 15 seconds
   outdoors with location on, in at least 9 of 10 attempts.

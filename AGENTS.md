@@ -44,6 +44,8 @@ npm run lint -- --quiet
 npm test
 # native değişiklik varsa:
 (cd android && ./gradlew assembleDebug)
+# android/ veya bağımlılıklar değiştiyse (CI'da da çalışır):
+npm run verify:privacy
 ```
 
 ## Kod kuralları
@@ -61,4 +63,7 @@ npm test
 - Android build: **JDK 17**, Android SDK 36, `ANDROID_HOME=~/Android/Sdk`.
   Makineye özel `org.gradle.java.home` repoya yazılmaz.
 - Testler `TZ=Europe/Istanbul` ile koşar (`npm test` bunu ayarlar).
+- Metro, yolda "ı" olduğu için durum sayfasında hata veriyor; debug build bu
+  yüzden Metro'ya bağlanamayabilir. Emülatörde denemek için release APK'yı
+  kullan (`./gradlew assembleRelease`, debug anahtarıyla imzalanır).
 - Bildirim, widget ve izin davranışı fiziksel Android cihazda doğrulanır.

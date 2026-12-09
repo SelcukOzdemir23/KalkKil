@@ -15,20 +15,18 @@ Known gaps against the constitution (2026-12-09):
 
 | Gap | Principle |
 |---|---|
-| Release manifest declares `INTERNET` | I |
-| `@react-native-community/geolocation` pulls in `play-services-location` | I |
 | `lucide-react-native` stock icons | V |
 | `docs/DESIGN.md` sets touch targets at 44dp; constitution requires 48dp | VII |
 | No permission explanations or "can reminders fire?" status | VI |
-| Unused `ios/` folder | Technical Constraints |
-| Hard-coded user-facing strings outside `src/i18n/tr.ts` (e.g. Settings alert titles) | VII |
+| Hard-coded user-facing strings outside `src/i18n/tr.ts` (alert titles, test notification) | VII |
+| Uppercase labels lose Turkish casing ("YENILE", "BILDIRIMLER") | VII |
 
 ## v1.5 (first public release, owner decision 2026-12-09)
 
 | # | Feature | Status |
 |---|---|---|
 | 000 | Spec Kit, constitution, `AGENTS.md`, this roadmap (`chore/spec-kit`) | Merged (PR #1) |
-| 001 | Privacy proof and free dependencies: no `INTERNET` in release (CI check), location without Play Services, approximate location accepted, remove `ios/` | Spec clarified |
+| 001 | Privacy proof and free dependencies: no `INTERNET` in release (CI check), location without Play Services, approximate location accepted, remove `ios/` | Implemented on `001-privacy-proof`; emulator rows pass, phone rows 4 and 7 open (`specs/001-privacy-proof/checklists/device-validation.md`) |
 | 002 | Location and qibla accuracy: where the user is and their prayer times must be right; a correct qibla | Planned |
 | 003 | Design direction: a design language of its own — app icon and logo, project glyphs instead of stock icons, `DESIGN.md` revision, screen-by-screen polish, accessibility pass | Planned |
 | 004 | Onboarding that earns trust: permission explanations, readiness status with manufacturer guidance, test notification | Planned |
@@ -54,6 +52,9 @@ that both are designed in the new language.
   - no calibration prompt or accuracy indicator
   Candidate: Android's rotation-vector sensor plus `GeomagneticField` declination, with an
   accuracy/calibration state, verified against a known bearing on a physical phone.
+- Emulator evidence (001 validation): at Üsküdar the suggestion is "İstanbul · İl merkezi";
+  the qibla dial shows north on the left in the default orientation (90° axis error);
+  "Yenile" reuses a 5-minute-old fix instead of a fresh one.
 
 ## Release gate
 

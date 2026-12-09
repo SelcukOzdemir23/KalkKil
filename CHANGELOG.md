@@ -3,6 +3,34 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/),
 Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
+## [Yayınlanmadı]
+
+Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof).
+
+### Değişti
+
+- **Release APK internet izni istemiyor.** Bizim manifest'ten ve notifee'nin
+  eklediği kopyadan kaldırıldı; debug Metro için tutuyor. README'de herkesin
+  çalıştırabileceği `aapt2` komutu var.
+- **Konum Google servisleri olmadan:** `@react-native-community/geolocation`
+  (Play Services getiriyordu) yerine Android'in kendi `LocationManager`'ını
+  kullanan küçük bir Kotlin modülü. Google servisi olmayan telefonlarda da
+  çalışır; Google servisli telefonlarda hız aynı (emülatörde 33 → 26 ms).
+- Konum mesajları `src/i18n/tr.ts`'e taşındı.
+- `npm run verify:privacy`: release manifest'i, bağımlılıkları ve isteğe bağlı
+  olarak APK'yı denetler. İlgili PR'larda ve her sürümde otomatik çalışır.
+
+### Düzeltildi
+
+- Android 12+ izin diyaloğunda "Yaklaşık" seçilince "Konum izni reddedildi"
+  deniyordu; artık ilçe yine önerilir. Diyalog da artık iki seçeneği sunuyor.
+
+### Kaldırıldı
+
+- `ios/`, `Gemfile`, `.bundle/` ve iOS'a özel kod: uygulama yalnızca Android.
+- Repoda duran Ekim 2026 tarihli eski JS paketi: Metro'suz açılan bir debug
+  build eski arayüzü gösteriyordu.
+
 ## [0.2.0] — 2026-11-07
 
 Arayüz baştan kuruldu. İşlev aynı; görsel kimlik, tipografi ve gezinme değişti.

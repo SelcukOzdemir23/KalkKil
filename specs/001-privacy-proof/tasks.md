@@ -110,11 +110,11 @@ Single React Native project: `src/`, `__tests__/`, `android/app/src/`, `tools/`,
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T024 Run the full quickstart.md §1 and §2: `npm ci`, typecheck, lint, test, `npm run verify:privacy`, `assembleDebug`, `assembleRelease`, `tools/verify-privacy.sh --apk …`, `aapt2 … | grep INTERNET` prints nothing (SC-001, SC-002, SC-006)
-- [ ] T025 Run quickstart.md §3 locally on a throwaway branch (re-add INTERNET; add play-services) and confirm the script fails and names each cause; discard the branch (SC-005)
-- [ ] T026 [P] Add an `## [Unreleased]` section to `CHANGELOG.md` (Değişti / Düzeltildi / Kaldırıldı): no INTERNET in release, own location module without Google services, approximate location accepted, iOS and stale bundle removed
-- [ ] T027 [P] Add decision "3. Konum Google servisleri olmadan, internet izni olmadan" to `docs/DECISIONS.md` (date, context, measurements from research.md Findings, outcome; note `ACCESS_NETWORK_STATE` kept and `FOREGROUND_SERVICE` left for 005)
-- [ ] T028 [P] Update `AGENTS.md` merge checks (`npm run verify:privacy` when `android/` or dependencies change) and `docs/ROADMAP.md` (001 status; remove resolved rows from "Known gaps")
+- [X] T024 Run the full quickstart.md §1 and §2: `npm ci`, typecheck, lint, test, `npm run verify:privacy`, `assembleDebug`, `assembleRelease`, `tools/verify-privacy.sh --apk …`, `aapt2 … | grep INTERNET` prints nothing (SC-001, SC-002, SC-006)
+- [X] T025 Run quickstart.md §3 locally on a throwaway branch (re-add INTERNET; add play-services) and confirm the script fails and names each cause; discard the branch (SC-005)
+- [X] T026 [P] Add an `## [Unreleased]` section to `CHANGELOG.md` (Değişti / Düzeltildi / Kaldırıldı): no INTERNET in release, own location module without Google services, approximate location accepted, iOS and stale bundle removed
+- [X] T027 [P] Add decision "3. Konum Google servisleri olmadan, internet izni olmadan" to `docs/DECISIONS.md` (date, context, measurements from research.md Findings, outcome; note `ACCESS_NETWORK_STATE` kept and `FOREGROUND_SERVICE` left for 005)
+- [X] T028 [P] Update `AGENTS.md` merge checks (`npm run verify:privacy` when `android/` or dependencies change) and `docs/ROADMAP.md` (001 status; remove resolved rows from "Known gaps")
 - [ ] T029 Owner runs `checklists/device-validation.md` on a physical phone with Google services and on a phone/emulator without, and records results (SC-003, SC-004)
 
 ---

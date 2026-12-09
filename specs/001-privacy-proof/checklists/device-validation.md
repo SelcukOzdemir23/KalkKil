@@ -7,11 +7,23 @@ device before release (constitution VIII).
 
 ## SC-004 baseline (T015a, before the change)
 
+Measured inside `detectDistrict()` (permission granted beforehand, cold start, location
+from `adb emu geo fix 29.0280 41.0255`, so a last-known fix exists — the warm path users hit
+most). Release build of the old location code, signed with the debug key, no `INTERNET`.
+
 | Run | Device | Build | Time to suggestion | Notes |
 |---|---|---|---|---|
-| | | `main` | | |
+| 1 | Emulator API 34 `google_apis` | old location code | 27 ms | |
+| 2 | Emulator API 34 `google_apis` | old location code | 23 ms | |
+| 3 | Emulator API 34 `google_apis` | old location code | 33 ms | |
+| 4 | Emulator API 34 `google_apis` | old location code | 49 ms | |
+| 5 | Emulator API 34 `google_apis` | old location code | 40 ms | |
 
-Median:
+Median: **33 ms** (emulator, warm). A cold GPS fix on a physical phone is still to be timed
+(phone).
+
+Side finding for 002: at 41.0255, 29.0280 (Üsküdar) the suggestion is "İSTANBUL · İl
+merkezi", not Üsküdar.
 
 ## Scenarios
 

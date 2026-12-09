@@ -41,7 +41,7 @@ DENY='com\.google\.android\.gms|com\.google\.firebase|com\.google\.android\.play
 echo "==> Release manifest"
 LOG=$(mktemp)
 # Manifest birleştirme JS paketini de üretiyor; Hermes uyarıları gürültü, yalnızca hata olursa gösterilir.
-if (cd android && ./gradlew -q :app:processReleaseMainManifest) >"$LOG" 2>&1; then
+if (cd android && ./gradlew -q :app:processReleaseManifest) >"$LOG" 2>&1; then
   if grep -q 'android.permission.INTERNET' "$MERGED"; then
     echo "FAIL: release manifest declares android.permission.INTERNET"
     grep -A3 'uses-permission#android.permission.INTERNET' "$REPORT" 2>/dev/null | sed 's/^/  /'

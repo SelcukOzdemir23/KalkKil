@@ -39,6 +39,10 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.1.0" "ndk;26.1.10909125"
 
+      # Imza secret'lari eksik olsa bile gizlilik raporu once gelsin.
+      - name: Verify privacy (manifest, dependencies)
+        run: npm run verify:privacy
+
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -83,6 +87,10 @@ jobs:
             echo "::error::APK hala debug anahtariyla imzali; keystore secret'lari kontrol edin."
             exit 1
           fi
+
+      # Kullanicinin README'deki komutla yapacagi kontrolun aynisi, gercek APK uzerinde.
+      - name: Verify privacy (APK)
+        run: tools/verify-privacy.sh --apk android/app/build/outputs/apk/release/app-release.apk
 
       - name: Rename APK
         run: |

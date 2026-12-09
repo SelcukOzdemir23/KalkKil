@@ -33,6 +33,20 @@ Diyanet'in yayınladığı saatlere göre, doğru koordinatla sapma **0–1 dk**
 karelerle geri çözüldü — 868 ilçede eğitim penceresi ±1 dk, pencere dışı ±2 dk.
 Ayrıntı: [docs/DECISIONS.md](docs/DECISIONS.md) · [`tools/build-districts.mjs`](tools/build-districts.mjs)
 
+## İnternet izni yok
+
+"Konum cihazdan çıkmaz" bir söz değil, kontrol edilebilir bir gerçek: yayınlanan
+APK internet izni istemez, yani hiçbir veri gönderemez. APK'yı kurmadan önce
+kendin bakabilirsin:
+
+```bash
+aapt2 dump permissions kalkkil-v1.5.0.apk | grep INTERNET   # hiçbir şey yazmaz
+```
+
+Uygulama Google Play Services veya Firebase da içermez; Google servisi olmayan
+telefonlarda çalışır. Geliştirirken ikisini birden `npm run verify:privacy`
+denetler; aynı kontrol her sürümde ve ilgili her PR'da otomatik çalışır.
+
 ## Kurulum
 
 Node 18+, **JDK 17**, Android SDK 36.

@@ -33,12 +33,13 @@ Rules:
 ## JS side — `src/domain/qibla.ts` (pure)
 
 ```ts
-tiltCompensatedAzimuth(gravity: Vec3, magnetic: Vec3): number | null; // null if vertical/degenerate
-remapForRotation(azimuth: number, rotation: 0|1|2|3): number;
+// Azimuth of the screen's top edge; the rotation picks the device axis (y, −x, −y, x), so
+// landscape stays tilt-compensated. null if that axis is near vertical or input degenerate.
+tiltCompensatedAzimuth(gravity: Vec3, magnetic: Vec3, rotation?: 0|1|2|3): number | null;
 trueHeading(magneticAzimuth: number, declination: number): number;
 compassReliability(accuracy: number, magnetic: Vec3, gravity: Vec3): HeadingReading['reliability'];
 ```
 
 Test obligations (SC-004): simulated vectors for every 45° and tilts 0/15/30° in pitch and
-roll give the expected azimuth within 2°; rotation 1/3 remaps by ∓90°; field 10 µT or
+roll give the expected azimuth within 2°; rotation 1/2/3 follow the screen's top edge (−90°/180°/+90° when flat); field 10 µT or
 100 µT → `unreliable`; pitch 70° → `tooSteep`.

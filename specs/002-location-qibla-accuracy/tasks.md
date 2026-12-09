@@ -33,8 +33,8 @@ the repository root.
 
 **Purpose**: Validation material the feature reports into
 
-- [ ] T001 [P] Create `specs/002-location-qibla-accuracy/checklists/device-validation.md` from quickstart.md §2 and §3 (columns: #, device, scenario, expected, result, date, notes; results empty)
-- [ ] T002 [P] Create `__tests__/fixtures/known-places.ts` with ≥ 30 hand-picked real places and their expected district (province, name), independent of OSM: incl. Üsküdar 41.0255, 29.0280 → ÜSKÜDAR; Kadıköy iskele, Beşiktaş iskele, Taksim (BEYOĞLU), Sultanahmet (FATİH), Kızılay (ÇANKAYA), Konak meydanı (KONAK), Seyhan köprüsü (SEYHAN), one real place inside each of the 21 calculated İstanbul districts, one central district per 10 non-metropolitan provinces, and 20 points within 500 m of a border (SC-001)
+- [X] T001 [P] Create `specs/002-location-qibla-accuracy/checklists/device-validation.md` from quickstart.md §2 and §3 (columns: #, device, scenario, expected, result, date, notes; results empty)
+- [X] T002 [P] Create `__tests__/fixtures/known-places.ts` with ≥ 30 hand-picked real places and their expected district (province, name), independent of OSM: incl. Üsküdar 41.0255, 29.0280 → ÜSKÜDAR; Kadıköy iskele, Beşiktaş iskele, Taksim (BEYOĞLU), Sultanahmet (FATİH), Kızılay (ÇANKAYA), Konak meydanı (KONAK), Seyhan köprüsü (SEYHAN), one real place inside each of the 21 calculated İstanbul districts, one central district per 10 non-metropolitan provinces, and 20 points within 500 m of a border (SC-001). Done: border points are generated in `district-locate.test.ts` from the boundary data (300 m each side of shared edges), because hand-picked border truth from memory is not reliable
 
 ---
 
@@ -47,10 +47,10 @@ the repository root.
 - [ ] T003 Create `tools/build-boundaries.mjs` fetch stage per contracts/build-boundaries.md and research.md Decision 1: Overpass queries for Turkey `boundary=administrative` `admin_level=4` and `admin_level=6` with `out geom` and admin_centre/label members, one request per province area, cached under `/tmp/osm-cache/`, `--offline` flag, record `osm_base` timestamp
 - [ ] T004 Add ring assembly and province assignment to `tools/build-boundaries.mjs`: join way members into closed outer/inner rings, assign each district to the province polygon containing its centre, fail loudly on unclosed rings
 - [ ] T005 Add name matching to `tools/build-boundaries.mjs` per research.md Decision 4: reuse the Turkish normalization from `src/data/districts.ts`, map "Merkez"/"<İl> Merkez" to the province entry, explicit alias table, list unmatched names both ways in the report; exit 1 if any non-metropolitan-centre entry of `DISTRICTS` is unmatched
-- [ ] T006 Add simplification and encoding to `tools/build-boundaries.mjs` per research.md Decision 2 and data-model.md `DistrictBoundary.d`, `DistrictBoundary.b`, `DistrictBoundary.r`, `DistrictBoundary.c`: Douglas–Peucker 0.0003°, polyline encoding at 1e-4°, bounding boxes, centre must be inside its polygon (else nearest interior point, reported); write `src/data/boundaries.ts` with header (OSM timestamp, tolerance, ODbL notice) only when all checks pass; raise tolerance to 0.0005° if the file exceeds 2 MB
+- [ ] T006 Add simplification and encoding to `tools/build-boundaries.mjs` per research.md Decision 2 and data-model.md `DistrictBoundary.k`, `DistrictBoundary.b`, `DistrictBoundary.r`, `DistrictBoundary.c`: Douglas–Peucker 0.0003°, polyline encoding at 1e-4°, bounding boxes, centre must be inside its polygon (else nearest interior point, reported); write `src/data/boundaries.ts` with header (OSM timestamp, tolerance, ODbL notice) only when all checks pass; raise tolerance to 0.0005° if the file exceeds 2 MB
 - [ ] T007 [P] Create `src/data/BOUNDARIES-LICENSE.md` (ODbL 1.0 notice, "© OpenStreetMap katkıcıları", source and how to rebuild)
 - [ ] T008 Write the report section of `tools/build-boundaries.mjs` to `docs/data/boundaries-report.md` (matched/unmatched, aliases, file size, centres moved inside) and run the tool; commit `src/data/boundaries.ts` and the report
-- [ ] T009 Add a polygon decoder and point-in-polygon helpers (`decodeRing`, `pointInRings`, `distanceToRingsMeters`) as pure functions in `src/domain/geo.ts` with tests in `__tests__/domain/geo.test.ts` written first (square, hole, multipolygon, antimeridian-free equirectangular distance)
+- [X] T009 Add a polygon decoder and point-in-polygon helpers (`decodeRing`, `pointInRings`, `distanceToRingsMeters`) as pure functions in `src/domain/geo.ts` with tests in `__tests__/domain/geo.test.ts` written first (square, hole, multipolygon, antimeridian-free equirectangular distance)
 
 **Checkpoint**: `src/data/boundaries.ts` exists, report shows no unmatched entries, `npm test` green
 
@@ -115,17 +115,17 @@ the repository root.
 
 ### Tests for User Story 3
 
-- [ ] T029 [P] [US3] Extend `__tests__/domain/qibla.test.ts` per contracts/compass-native.md test obligations: simulated gravity/magnetic vectors for every 45° with tilt 0/15/30° in pitch and roll (within 2°), rotation 1 and 3 remap, `trueHeading` with +5.5° declination, reliability `unreliable` at 10 µT and 100 µT and at accuracy 0/1, `tooSteep` at 70° pitch, `tiltCompensatedAzimuth` returns null for a vertical phone; remove tests of `magnetometerToHeading`
+- [X] T029 [P] [US3] Extend `__tests__/domain/qibla.test.ts` per contracts/compass-native.md test obligations: simulated gravity/magnetic vectors for every 45° with tilt 0/15/30° in pitch and roll (within 2°), rotation 1 and 3 remap, `trueHeading` with +5.5° declination, reliability `unreliable` at 10 µT and 100 µT and at accuracy 0/1, `tooSteep` at 70° pitch, `tiltCompensatedAzimuth` returns null for a vertical phone; remove tests of `magnetometerToHeading`
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] Implement `tiltCompensatedAzimuth`, `remapForRotation`, `trueHeading`, `compassReliability` in `src/domain/qibla.ts` per research.md Decision 8 and data-model.md `HeadingReading.trueHeading`, `HeadingReading.reliability`; delete `magnetometerToHeading`; make T029 pass
-- [ ] T031 [P] [US3] Create `android/app/src/main/java/com/kalkkil/compass/CompassModule.kt` per contracts/compass-native.md (isAvailable, start, stop, getDeclination via `GeomagneticField`, `compass` events, gravity fallback, lifecycle pause/resume)
-- [ ] T032 [US3] Create `android/app/src/main/java/com/kalkkil/compass/CompassPackage.kt` and register it in `android/app/src/main/java/com/kalkkil/MainApplication.kt`
-- [ ] T033 [P] [US3] Create `src/services/compass.ts`: typed wrapper over `NativeModules.Compass` and `NativeEventEmitter`, `subscribeHeading(lat, lon, cb)` that fetches declination once and emits `HeadingReading` using the domain functions and `smoothCompass`
-- [ ] T034 [P] [US3] Add US3 strings to `src/i18n/tr.ts`: calibration hint (figure-8 motion, away from metal), unreliable marker, hold-flatter hint, no-sensor explanation with bearing
-- [ ] T035 [US3] Rewrite the sensor part of `src/screens/QiblaScreen.tsx` on `src/services/compass.ts`: dial uses `trueHeading`, alignment and vibration only when `reliable`, hints for `unreliable`/`tooSteep`, bearing in degrees plus explanation for `noSensor`; move existing hard-coded strings touched here to `src/i18n/tr.ts`
-- [ ] T036 [US3] Remove `react-native-sensors` from `package.json` and `package-lock.json` (`npm uninstall react-native-sensors`), confirm no import remains
+- [X] T030 [US3] Implement `tiltCompensatedAzimuth` (with display rotation), `trueHeading`, `compassReliability` in `src/domain/qibla.ts` per research.md Decision 8 and data-model.md `HeadingReading.trueHeading`, `HeadingReading.reliability`; delete `magnetometerToHeading`; make T029 pass
+- [X] T031 [P] [US3] Create `android/app/src/main/java/com/kalkkil/compass/CompassModule.kt` per contracts/compass-native.md (isAvailable, start, stop, getDeclination via `GeomagneticField`, `compass` events, gravity fallback, lifecycle pause/resume)
+- [X] T032 [US3] Create `android/app/src/main/java/com/kalkkil/compass/CompassPackage.kt` and register it in `android/app/src/main/java/com/kalkkil/MainApplication.kt`
+- [X] T033 [P] [US3] Create `src/services/compass.ts`: typed wrapper over `NativeModules.Compass` and `NativeEventEmitter`, `subscribeHeading(lat, lon, cb)` that fetches declination once and emits `HeadingReading` using the domain functions and `smoothCompass`
+- [X] T034 [P] [US3] Add US3 strings to `src/i18n/tr.ts`: calibration hint (figure-8 motion, away from metal), unreliable marker, hold-flatter hint, no-sensor explanation with bearing
+- [X] T035 [US3] Rewrite the sensor part of `src/screens/QiblaScreen.tsx` on `src/services/compass.ts`: dial uses `trueHeading`, alignment and vibration only when `reliable`, hints for `unreliable`/`tooSteep`, bearing in degrees plus explanation for `noSensor`; move existing hard-coded strings touched here to `src/i18n/tr.ts`
+- [X] T036 [US3] Remove `react-native-sensors` from `package.json` and `package-lock.json` (`npm uninstall react-native-sensors`), confirm no import remains
 - [ ] T037 [US3] Build a release APK and run device-validation row 8 with emulator virtual sensors (portrait and landscape); record results
 
 **Checkpoint**: All three stories work; phone rows (SC-005, magnet, border walk) wait for the owner

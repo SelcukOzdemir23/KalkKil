@@ -139,7 +139,8 @@ The heading math lives in `src/domain/qibla.ts` as pure functions:
   device's +Y axis = atan2(east·y, north·y) — the same construction as
   `SensorManager.getRotationMatrix`, so it is correct for any tilt where the phone is not
   vertical.
-- `remapForRotation(azimuth, rotation)` for landscape.
+- Landscape: the same function takes the display rotation and measures the screen's top
+  edge (device axis −x, −y or x) instead of +y, so tilt compensation holds in landscape.
 - `trueHeading(magneticAzimuth, declination)`.
 - `compassReliability(accuracy, fieldMicroTesla, gravity)`: `unreliable` when accuracy is
   unreliable/low or the field is outside 20–70 µT (Turkey ≈ 45–50 µT); `tooSteep` when the

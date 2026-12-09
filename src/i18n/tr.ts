@@ -28,3 +28,20 @@ export const LOCATION_MESSAGES = {
   unavailable: 'Konum alınamadı. GPS sinyali zayıf veya kapalı olabilir.',
   noDistrictNearby: 'Yakınınızda bir ilçe bulunamadı',
 } as const;
+
+/** Kıble ekranı. */
+export const QIBLA_MESSAGES = {
+  title: 'Kıble',
+  locationNeededTitle: 'Konum gerekli',
+  locationNeededBody:
+    'Kıble yönü konumunuza göre hesaplanır. Konum seçtiğinizde pusula burada açılır.',
+  noSensorTitle: 'Pusula yok',
+  noSensorBody:
+    'Telefonunuzda pusula sensörü yok. Kıble yönü aşağıda: kuzeyden saat yönünde derece.',
+  aligned: 'Kıbleye dönüksünüz',
+  turnSlowly: 'Telefonu düz tutun ve yavaşça döndürün',
+  holdFlatter: 'Telefonu daha düz tutun',
+  calibrate:
+    'Pusula şaşmış olabilir. Telefonu havada 8 çizer gibi birkaç kez çevirin, metal ve mıknatıstan uzak durun.',
+  unreliable: 'Yön güvenilir değil',
+} as const;

@@ -27,9 +27,9 @@ Validation (in `__tests__/domain/districts.test.ts`):
 
 | Field | Type | Rule |
 |---|---|---|
-| `d` | number | Index into `DISTRICTS` |
+| `k` | string | `"<PROVINCE>/<NAME>"`, same spelling as `DISTRICTS` (robust to reordering) |
 | `b` | `[minLat, minLon, maxLat, maxLon]` | Bounding box, degrees |
-| `r` | string[] | Rings, polyline-encoded at 1e-4°; first ring outer, others holes; multipolygons as extra outer rings flagged by a leading `+` |
+| `r` | string[] | Rings, polyline-encoded at 1e-4°; outer rings and holes together, read with the even-odd rule |
 | `c` | `[lat, lon]` | OSM centre used for Decision 5 and SC-003a; must lie inside the polygon |
 
 File header: OSM `osm_base` timestamp, tolerance used, ODbL notice. Metropolitan province

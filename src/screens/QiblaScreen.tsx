@@ -1,18 +1,14 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {View, Animated, Vibration, Dimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {
-  magnetometer,
-  SensorTypes,
-  setUpdateIntervalForType,
-} from 'react-native-sensors';
 import {Compass} from 'lucide-react-native';
 import {
   calculateQiblaBearing,
-  magnetometerToHeading,
-  smoothCompass,
   bearingToCardinalName,
+  CompassReliability,
 } from '../domain/qibla';
+import {QIBLA_MESSAGES} from '../i18n/tr';
+import {isCompassAvailable, subscribeHeading} from '../services/compass';
 import {getLocation, getLocationLabel} from '../services/storage';
 import {useTheme} from '../theme/ThemeProvider';
 import {EmptyState} from '../ui/EmptyState';
@@ -28,105 +24,122 @@ const ALIGN_TOLERANCE = 5;
  * Kıble pusulası.
  *
  * Kadran ve kardinal harfler cihaz yönünün tersine döner (kuzey hep kuzeyde
- * kalsın), iğne ise kıble yönünü gösterir. Sayısal okuma sans ve tabular:
- * pusulada rakamın kaymaması okumayı kolaylaştırıyor.
+ * kalsın), iğne ise kıble yönünü gösterir. Yön eğim telafili ve gerçek
+ * kuzeye göredir (src/domain/qibla.ts); pusula güvenilmezken hizalanma ve
+ * titreşim kapalı, yerine kalibrasyon ipucu görünür.
  */
 export function QiblaScreen() {
   const {palette, spacing} = useTheme();
   const insets = useSafeAreaInsets();
-  const [qiblaBearing, setQiblaBearing] = useState(0);
-  const [sensorAvailable, setSensorAvailable] = useState(true);
+  const [sensorAvailable, setSensorAvailable] = useState<boolean | null>(null);
   const [isAligned, setIsAligned] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [reliability, setReliability] = useState<CompassReliability>('reliable');
 
-  const headingRef = useRef(0);
   const compassRotation = useRef(new Animated.Value(0)).current;
   const lastVibrationRef = useRef(0);
 
   const savedLocation = getLocation();
   const latitude = savedLocation?.latitude;
   const longitude = savedLocation?.longitude;
+  const qiblaBearing =
+    latitude !== undefined && longitude !== undefined
+      ? calculateQiblaBearing(latitude, longitude)
+      : 0;
 
   useEffect(() => {
-    if (latitude !== undefined && longitude !== undefined) {
-      setQiblaBearing(calculateQiblaBearing(latitude, longitude));
-    }
-  }, [latitude, longitude]);
+    let cancelled = false;
+    isCompassAvailable()
+      .then(available => {
+        if (!cancelled) {
+          setSensorAvailable(available);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSensorAvailable(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
-    if (!sensorAvailable) {
+    if (!sensorAvailable || latitude === undefined || longitude === undefined) {
       return;
     }
 
-    try {
-      setUpdateIntervalForType(SensorTypes.magnetometer, 80);
-    } catch {}
+    const unsubscribe = subscribeHeading(latitude, longitude, reading => {
+      setReliability(reading.reliability);
+      if (reading.trueHeading === null) {
+        setIsAligned(false);
+        return;
+      }
+      const heading = reading.trueHeading;
 
-    const subscription = magnetometer.subscribe({
-      next: ({x, y}) => {
-        const smoothed = smoothCompass(
-          magnetometerToHeading(x, y),
-          headingRef.current,
-          0.15,
-        );
-        headingRef.current = smoothed;
+      Animated.spring(compassRotation, {
+        toValue: -heading,
+        friction: 8,
+        tension: 40,
+        useNativeDriver: true,
+      }).start();
 
-        Animated.spring(compassRotation, {
-          toValue: -smoothed,
-          friction: 8,
-          tension: 40,
-          useNativeDriver: true,
-        }).start();
+      const offset = (((qiblaBearing - heading) % 360) + 360) % 360;
+      const aligned =
+        reading.reliability === 'reliable' &&
+        (offset < ALIGN_TOLERANCE || offset > 360 - ALIGN_TOLERANCE);
+      setIsAligned(aligned);
 
-        const offset = (((qiblaBearing - smoothed) % 360) + 360) % 360;
-        const aligned =
-          offset < ALIGN_TOLERANCE || offset > 360 - ALIGN_TOLERANCE;
-        setIsAligned(aligned);
-
-        if (aligned) {
-          const now = Date.now();
-          if (now - lastVibrationRef.current > 1500) {
-            lastVibrationRef.current = now;
-            Vibration.vibrate(80);
-          }
+      if (aligned) {
+        const now = Date.now();
+        if (now - lastVibrationRef.current > 1500) {
+          lastVibrationRef.current = now;
+          Vibration.vibrate(80);
         }
-      },
-      error: () => {
-        setSensorAvailable(false);
-        setError('Pusula sensörü bulunamadı');
-      },
+      }
     });
 
     return () => {
-      subscription.unsubscribe();
+      unsubscribe();
       setIsAligned(false);
     };
-  }, [qiblaBearing, compassRotation, sensorAvailable]);
+  }, [qiblaBearing, compassRotation, sensorAvailable, latitude, longitude]);
 
   if (latitude === undefined || longitude === undefined) {
     return (
       <EmptyState
         icon={<Compass size={24} color={palette.accent} />}
-        title="Konum gerekli"
-        body="Kıble yönü konumunuza göre hesaplanır. Konum seçtiğinizde pusula burada açılır."
+        title={QIBLA_MESSAGES.locationNeededTitle}
+        body={QIBLA_MESSAGES.locationNeededBody}
       />
     );
   }
 
-  if (!sensorAvailable) {
+  if (sensorAvailable === false) {
     return (
       <EmptyState
         icon={<Compass size={24} color={palette.accent} />}
-        title="Pusula kullanılamıyor"
-        body={
-          error ||
-          'Cihazınız manyetometre desteği sağlamıyor. Kıble yönünü hesapladık: aşağıdaki derece değeri kuzeyden saat yönündedir.'
-        }
+        title={QIBLA_MESSAGES.noSensorTitle}
+        body={`${QIBLA_MESSAGES.noSensorBody}\n\n${Math.round(qiblaBearing)}° · ${bearingToCardinalName(qiblaBearing)}`}
       />
     );
   }
 
-  const needleColor = isAligned ? palette.success : palette.accent;
+  const hint = isAligned
+    ? QIBLA_MESSAGES.aligned
+    : reliability === 'unreliable'
+      ? QIBLA_MESSAGES.calibrate
+      : reliability === 'tooSteep'
+        ? QIBLA_MESSAGES.holdFlatter
+        : QIBLA_MESSAGES.turnSlowly;
+  const hintTone = isAligned ? 'success' : reliability === 'unreliable' ? 'accent' : 'muted';
+
+  // Güvenilmez yönde iğne soluk: kesin bir yön gösteriyormuş gibi durmasın.
+  const needleColor = isAligned
+    ? palette.success
+    : reliability === 'unreliable'
+      ? palette.inkMuted
+      : palette.accent;
   // Harfler kadranla birlikte döner ama dik kalmalı: ters yönde çeviriyoruz.
   const upright = compassRotation.interpolate({
     inputRange: [-360, 0],
@@ -143,7 +156,7 @@ export function QiblaScreen() {
         paddingHorizontal: 22,
       }}>
       <View>
-        <Text variant="title">Kıble</Text>
+        <Text variant="title">{QIBLA_MESSAGES.title}</Text>
         <Text variant="caption" tone="muted" style={{marginTop: spacing.xs}}>
           {getLocationLabel()}
         </Text>
@@ -275,13 +288,16 @@ export function QiblaScreen() {
           <Text variant="label" tone="accent" style={{marginTop: spacing.md}}>
             {bearingToCardinalName(qiblaBearing)}
           </Text>
+          {reliability === 'unreliable' ? (
+            <Text variant="label" tone="accent" style={{marginTop: spacing.md}}>
+              {QIBLA_MESSAGES.unreliable}
+            </Text>
+          ) : null}
           <Text
             variant="caption"
-            tone={isAligned ? 'success' : 'muted'}
-            style={{marginTop: spacing.md}}>
-            {isAligned
-              ? 'Kıbleye dönüksünüz'
-              : 'Telefonu düz tutun ve yavaşça döndürün'}
+            tone={hintTone}
+            style={{marginTop: spacing.md, textAlign: 'center'}}>
+            {hint}
           </Text>
         </View>
       </View>

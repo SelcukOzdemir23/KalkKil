@@ -33,12 +33,95 @@ export function calculateQiblaBearing(
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
+export type Vec3 = [number, number, number];
+
+/** Display rotation (Surface.ROTATION_*): 0 dik, 1 sola yatık, 2 ters, 3 sağa yatık. */
+export type ScreenRotation = 0 | 1 | 2 | 3;
+
+export type CompassReliability = 'reliable' | 'unreliable' | 'tooSteep' | 'noSensor';
+
+const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (a: Vec3): number => Math.sqrt(dot(a, a));
+
+/** Ekranın üst kenarına karşılık gelen telefon ekseni. */
+const SCREEN_UP: Record<ScreenRotation, Vec3> = {
+  0: [0, 1, 0],
+  1: [-1, 0, 0],
+  2: [0, -1, 0],
+  3: [1, 0, 0],
+};
+
 /**
- * Manyetometrenin ham x/y değerini cihaz yönüne çevirir.
- * Cihazın düz tutulduğu varsayılır (tilt telafisi yok).
+ * Eğim telafili manyetik yön: ekranın üst kenarının manyetik kuzeye göre açısı.
+ *
+ * Android'in SensorManager.getRotationMatrix yöntemiyle aynı kurulum:
+ * doğu = manyetik × yerçekimi, kuzey = yerçekimi × doğu. Telefon eksenleri
+ * x sağ, y üst kenar, z ekrandan dışarı; yerçekimi vektörü durgun telefonda
+ * "yukarı"yı gösterir (ivmeölçerin okuduğu gibi).
+ *
+ * Telefon dik tutulduğunda ya da alan yerçekimine paralelse null döner.
  */
-export function magnetometerToHeading(x: number, y: number): number {
-  return ((toDeg(Math.atan2(y, x)) % 360) + 360) % 360;
+export function tiltCompensatedAzimuth(
+  gravity: Vec3,
+  magnetic: Vec3,
+  rotation: ScreenRotation = 0,
+): number | null {
+  const east = cross(magnetic, gravity);
+  const eastLength = norm(east);
+  const gravityLength = norm(gravity);
+  if (eastLength < 1e-6 || gravityLength < 1e-6) {
+    return null;
+  }
+  const e: Vec3 = [east[0] / eastLength, east[1] / eastLength, east[2] / eastLength];
+  const up: Vec3 = [gravity[0] / gravityLength, gravity[1] / gravityLength, gravity[2] / gravityLength];
+  const north = cross(up, e);
+
+  const axis = SCREEN_UP[rotation];
+  const x = dot(e, axis);
+  const y = dot(north, axis);
+  // Eksenin yatay izdüşümü çok kısaysa (eksen dik) yön anlamsız.
+  if (Math.sqrt(x * x + y * y) < 0.1) {
+    return null;
+  }
+  return (toDeg(Math.atan2(x, y)) + 360) % 360;
+}
+
+/** Manyetik yönü gerçek kuzeye çevirir (sapma doğuya pozitif). */
+export function trueHeading(magneticAzimuth: number, declination: number): number {
+  return (((magneticAzimuth + declination) % 360) + 360) % 360;
+}
+
+/** Türkiye'de alan ≈ 45–50 µT; bunun çok dışı yakında metal ya da mıknatıs demek. */
+const FIELD_MIN_UT = 20;
+const FIELD_MAX_UT = 70;
+/** Bu açıdan dik tutulan telefonda pusula güvenilmez. */
+const MAX_TILT_DEG = 60;
+/** SensorManager.SENSOR_STATUS_LOW ve altı. */
+const LOW_ACCURACY = 1;
+
+/**
+ * Pusulanın güvenilirliği. `accuracy` manyetometrenin SENSOR_STATUS_* değeri.
+ */
+export function compassReliability(
+  accuracy: number,
+  magnetic: Vec3,
+  gravity: Vec3,
+): Exclude<CompassReliability, 'noSensor'> {
+  const field = norm(magnetic);
+  if (accuracy <= LOW_ACCURACY || field < FIELD_MIN_UT || field > FIELD_MAX_UT) {
+    return 'unreliable';
+  }
+  const g = norm(gravity);
+  const tilt = g > 0 ? toDeg(Math.acos(Math.min(1, Math.abs(gravity[2]) / g))) : 90;
+  if (tilt > MAX_TILT_DEG) {
+    return 'tooSteep';
+  }
+  return 'reliable';
 }
 
 /**

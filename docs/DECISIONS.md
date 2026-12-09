@@ -237,3 +237,27 @@ yayınlanacak. Sonuçları:
 **Doğrulama.** Kontroller bilerek bozulunca (INTERNET geri, play-services
 eklendi) ikisi de nedeni adıyla başarısız oldu. Emülatör sonuçları:
 `specs/001-privacy-proof/checklists/device-validation.md`.
+
+## 11. İlçe sınırları ve hesaplanan ilçeler (2026-12-09)
+
+**Bağlam.** İlçe önerisi en yakın Diyanet referans noktasını seçiyordu. Diyanet'in
+ayrı yayımlamadığı 208 ilçe (İstanbul'da 20'si: Kadıköy, Üsküdar, Fatih…) il
+merkezinin koordinatını paylaştığı için hiç önerilemiyordu: Üsküdar'da öneri
+"İstanbul · İl merkezi" idi. Bu ilçelerin vakti de il merkezinden hesaplanıyordu.
+
+**Karar.**
+
+- "Hangi ilçenin içindeyim" sorusu OpenStreetMap ilçe sınırlarıyla, cihazda
+  cevaplanır (`src/domain/district-locate.ts`). Veri `tools/build-boundaries.mjs`
+  ile üretilir, ODbL ile lisanslıdır (`src/data/BOUNDARIES-LICENSE.md`).
+- Sahibin kararıyla (spec 002, Q1: B) hesaplanan ilçelerin vakti ilçenin kendi
+  konumundan hesaplanır; anayasa II v1.1.0 buna göre değişti. Diyanet'in
+  yayımladığı 868 ilçenin koordinatına dokunulmaz, ±1 dk testi aynen geçer.
+- Koordinat: ilçenin OSM merkezi, Diyanet'in il çerçevesine taşınarak
+  `ref(ilçe) = ref(il) + (merkez(ilçe) − merkez(il))`. Böylece Diyanet'in
+  referans noktalarındaki kayma (≈0.24° güney) korunur, fark yalnızca gerçek
+  coğrafyadan gelir.
+
+**Ölçüm.** Yöntem, yayımlanan ilçelerin koordinatını kendi ilinden tahmin edip
+çözülmüş koordinatla karşılaştırarak sınandı: sonuç ve dağılım
+[docs/data/boundaries-report.md](data/boundaries-report.md).

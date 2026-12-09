@@ -5,7 +5,23 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 ## [Yayınlanmadı]
 
-Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof).
+Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
+kıble doğruluğu (specs/002-location-qibla-accuracy).
+
+### Eklendi
+
+- **Bulunduğunuz ilçe, ilçe sınırlarıyla.** Öneri artık en yakın referans
+  noktası değil, içinde bulunduğunuz ilçe (OpenStreetMap sınırları, cihazda).
+  Üsküdar'da "İstanbul" yerine Üsküdar. Sınıra yakınken, yaklaşık konum izninde
+  ya da bir ilçenin içinde görünmüyorsanız "Emin değiliz" der ve adayları sunar.
+- **Yolculuk şeridi.** Uygulamayı açtığınızda başka bir ilçedeyseniz
+  "Çankaya, Ankara'da görünüyorsunuz · Değiştir" der. İzin istemez, arka planda
+  konum almaz, ilçeyi kendisi değiştirmez.
+- **Hesaplanan ilçeler.** Diyanet'in ayrı vakit yayımlamadığı 208 ilçede vakitler
+  il merkezinden değil ilçenin kendi konumundan hesaplanır; ekranda not olarak yazar.
+  Kayıtlı seçimler ilk açılışta yeni koordinata taşınır.
+- Ayarlar › Hakkında: "Harita verisi: © OpenStreetMap katkıcıları".
+
 
 ### Değişti
 
@@ -22,10 +38,18 @@ Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof).
 
 ### Düzeltildi
 
+- **Kıble pusulası** kuzeyi 90° kaymış gösteriyordu; telefon eğikken ve manyetik
+  sapmada (Türkiye'de ≈5–6°) da yanılıyordu. Artık eğim telafili, gerçek kuzeye
+  göre ve ekran yönünü izliyor. Pusula şaşınca kalibrasyon ipucu, telefon çok
+  dikken "daha düz tutun" uyarısı, pusula yoksa derece olarak kıble yönü.
+- Ayarlar › Yenile 5 dakikalık eski konumu kullanıyordu; artık her seferinde yeni konum.
+
 - Android 12+ izin diyaloğunda "Yaklaşık" seçilince "Konum izni reddedildi"
   deniyordu; artık ilçe yine önerilir. Diyalog da artık iki seçeneği sunuyor.
 
 ### Kaldırıldı
+
+- `react-native-sensors`: yerine projeye ait küçük bir Kotlin pusula modülü.
 
 - `ios/`, `Gemfile`, `.bundle/` ve iOS'a özel kod: uygulama yalnızca Android.
 - Repoda duran Ekim 2026 tarihli eski JS paketi: Metro'suz açılan bir debug

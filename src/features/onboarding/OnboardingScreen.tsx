@@ -15,7 +15,12 @@ import {
   calculateDailyTimes,
   findNextEntry,
 } from '../../domain/prayer';
-import {PRAYER_LABELS} from '../../i18n/tr';
+import {DistrictSuggestion} from '../../domain/district-locate';
+import {
+  DISTRICT_MESSAGES,
+  ONBOARDING_MESSAGES,
+  PRAYER_LABELS,
+} from '../../i18n/tr';
 import {detectDistrict} from '../../services/location';
 import {requestNotificationPermission} from '../../services/notifications';
 import {
@@ -27,6 +32,7 @@ import {useTheme} from '../../theme/ThemeProvider';
 import {Button} from '../../ui/Button';
 import {Divider} from '../../ui/Divider';
 import {Text} from '../../ui/Text';
+import {CalculatedNote, DistrictCandidates} from '../location/DistrictCandidates';
 
 interface OnboardingScreenProps {
   onFinish: () => void;
@@ -55,6 +61,8 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
   const [notifications, setNotifications] = useState(true);
   const [starting, setStarting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  /** Konumdan gelen öneri; emin değilken adaylar burada. */
+  const [suggestion, setSuggestion] = useState<DistrictSuggestion | null>(null);
   /** Kullanıcı elle seçime geçtiyse GPS sonucu artık uygulanmaz. */
   const userChose = useRef(false);
 
@@ -97,7 +105,8 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
         return;
       }
       if (result.success) {
-        choose(result.district);
+        setSuggestion(result.suggestion);
+        choose(result.suggestion.district);
       } else {
         setPhase('browsing');
         setNote('Konum bulunamadı — ilçenizi arayarak seçin.');
@@ -142,8 +151,7 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
         Nerede namaz kılıyorsunuz?
       </Text>
       <Text variant="caption" tone="muted" style={{marginTop: spacing.sm}}>
-        Vakitler ilçenin Diyanet referans noktasından hesaplanır. Konumunuz
-        cihazınızdan çıkmaz.
+        {ONBOARDING_MESSAGES.intro}
       </Text>
 
       <Divider style={{marginTop: spacing.xl}} />
@@ -201,9 +209,14 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
             <Text variant="caption" tone="muted" style={{marginTop: 2}}>
               {selected.name !== selected.province
                 ? selected.province
-                : 'İl merkezi'}
-              {selected.approximate ? ' · yaklaşık' : ''}
+                : DISTRICT_MESSAGES.provinceCentre}
             </Text>
+            <CalculatedNote district={selected} />
+            <DistrictCandidates
+              suggestion={suggestion}
+              selected={selected}
+              onChoose={choose}
+            />
           </View>
         )}
 
@@ -282,7 +295,11 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
               {results.map(district => (
                 <View key={`${district.province}-${district.name}`}>
                   <Pressable
-                    onPress={() => choose(district)}
+                    onPress={() => {
+                      // Elle seçimde konum önerisinin adayları artık geçersiz.
+                      setSuggestion(null);
+                      choose(district);
+                    }}
                     style={({pressed}) => ({
                       paddingVertical: spacing.md,
                       opacity: pressed ? 0.6 : 1,

@@ -17,8 +17,8 @@ before release (constitution VIII).
 | 5 | emulator | Dismiss banner, reopen | No banner same day | | | |
 | 6 | emulator | Settings › Yenile after moving | New district, no cached result | | | |
 | 7 | emulator | Upgrade from 0.2.0 with KADIKÖY | Coordinate migrated on first start | | | |
-| 8 | emulator | Qibla with virtual sensors, portrait and landscape | North on top when top points north | | | |
-| 9 | emulator | Settings › Hakkında | OSM attribution | | | |
+| 8 | emulator | Qibla with virtual sensors, portrait and landscape | North on top when top points north | ✅ emulator | 2026-12-09 | Kartal, flat, field 0/26/−40 µT: K at top, dial ~5° left (declination). Top east (−26/0/−40): K left, D top. 0/80/−90 µT (120 µT): needle muted, "Yön güvenilir değil" + calibration hint. Landscape (ROTATION_90): K right, as expected. Finding for 003: in landscape the dial is clipped at the top |
+| 9 | emulator | Settings › Hakkında | OSM attribution | ✅ emulator | 2026-12-09 | "Harita verisi · © OpenStreetMap katkıcıları" |
 | 10 | emulator | Suggestion timing, warm path, 10 runs | Median ≤ 126 ms | | | |
 
 ## Phone

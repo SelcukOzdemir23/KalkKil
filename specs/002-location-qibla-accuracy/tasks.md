@@ -34,7 +34,7 @@ the repository root.
 **Purpose**: Validation material the feature reports into
 
 - [ ] T001 [P] Create `specs/002-location-qibla-accuracy/checklists/device-validation.md` from quickstart.md §2 and §3 (columns: #, device, scenario, expected, result, date, notes; results empty)
-- [ ] T002 [P] Create `__tests__/fixtures/known-places.ts` with ≥ 30 hand-picked real places and their expected district (province, name), independent of OSM: incl. Üsküdar 41.0255, 29.0280 → ÜSKÜDAR; Kadıköy iskele, Beşiktaş iskele, Taksim (BEYOĞLU), Sultanahmet (FATİH), Kızılay (ÇANKAYA), Konak meydanı (KONAK), Seyhan köprüsü (SEYHAN), one central district per 10 non-metropolitan provinces, and 5 points within 500 m of a border on each side
+- [ ] T002 [P] Create `__tests__/fixtures/known-places.ts` with ≥ 30 hand-picked real places and their expected district (province, name), independent of OSM: incl. Üsküdar 41.0255, 29.0280 → ÜSKÜDAR; Kadıköy iskele, Beşiktaş iskele, Taksim (BEYOĞLU), Sultanahmet (FATİH), Kızılay (ÇANKAYA), Konak meydanı (KONAK), Seyhan köprüsü (SEYHAN), one real place inside each of the 21 calculated İstanbul districts, one central district per 10 non-metropolitan provinces, and 20 points within 500 m of a border (SC-001)
 
 ---
 
@@ -69,8 +69,8 @@ the repository root.
 ### Implementation for User Story 1
 
 - [ ] T011 [US1] Implement `locateDistrict` in `src/domain/district-locate.ts` per research.md Decision 3 and data-model.md `DistrictSuggestion.district`, `DistrictSuggestion.certain`, `DistrictSuggestion.reason`, `DistrictSuggestion.candidates`, using `src/domain/geo.ts`, lazy ring decoding with a per-district cache; make T010 pass
-- [ ] T012 [US1] Remove `nearestDistrict` and `REFERENCE_LAT_BIAS` from `src/data/districts.ts` and from the template in `tools/build-districts.mjs`; move any remaining caller to `locateDistrict`
-- [ ] T013 [US1] Extend `src/services/location.ts` per contracts/district-locate.md: `getCurrentLocation({maximumAge})` passing it to both racing requests, `LocationResult` gains `accuracy` and `permission`, `detectDistrict({fresh})` returns `suggestion` from `locateDistrict`; keep existing error messages
+- [ ] T012 [US1] Extend `src/services/location.ts` per contracts/district-locate.md: `getCurrentLocation({maximumAge})` passing it to both racing requests, `LocationResult` gains `accuracy` and `permission`, `detectDistrict({fresh})` returns `suggestion` from `locateDistrict` instead of `nearestDistrict`; keep existing error messages
+- [ ] T013 [US1] Remove `nearestDistrict` and `REFERENCE_LAT_BIAS` from `src/data/districts.ts` and from the template in `tools/build-districts.mjs` (no caller remains after T012)
 - [ ] T014 [P] [US1] Add US1 strings to `src/i18n/tr.ts`: uncertain label, approximate-permission hint, candidates heading, travel banner text with action "Değiştir" and dismiss label (Turkish casing helper for district names, e.g. "Çankaya, Ankara")
 - [ ] T015 [US1] Update `src/features/onboarding/OnboardingScreen.tsx`: show the suggestion, mark it uncertain when `certain` is false, list candidates as one-tap rows (48dp), show the approximate-permission hint, remove the " · yaklaşık" suffix in favour of the US2 note
 - [ ] T016 [US1] Update `src/screens/SettingsScreen.tsx` "Yenile": call `detectDistrict({fresh: true})`, show candidates when uncertain, keep the unavailable message when no fresh fix
@@ -91,14 +91,14 @@ the repository root.
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] Extend `__tests__/domain/districts.test.ts` per data-model.md `District.source` and `District.approximate`: `source === 'osm'` ⇔ `approximate`; every non-province calculated entry differs from its province entry; published entries equal a snapshot of their pre-002 coordinates; for KADIKÖY, ÜSKÜDAR, BEŞİKTAŞ, FATİH, ŞİŞLİ, SEYHAN, YÜREĞİR, ÇUKUROVA, KONAK, ÇANKAYA (if calculated) the OSM centre `DistrictBoundary.c` lies inside the district's own polygon
+- [ ] T021 [P] [US2] Extend `__tests__/domain/districts.test.ts` per data-model.md `District.source` and `District.approximate`: `source === 'osm'` ⇔ `approximate`; every non-province calculated entry differs from its province entry; published entries equal a snapshot of their pre-002 coordinates; for KADIKÖY, ÜSKÜDAR, BEŞİKTAŞ, FATİH, ŞİŞLİ, SEYHAN, YÜREĞİR, ÇUKUROVA, KONAK, ÇANKAYA the OSM centre `DistrictBoundary.c` lies inside the district's own polygon
 - [ ] T022 [P] [US2] Write `__tests__/services/reconcile.test.ts` for `reconcileStoredDistrict` (stored KADIKÖY with İstanbul coordinate → rewritten, returns true; published district unchanged → false; unknown names → false, nothing changed)
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] Add the calculated-coordinate stage to `tools/build-boundaries.mjs` per research.md Decision 5: `ref(D) = ref(P) + (centre(D) − centre(P))`, validation on the 868 published districts with `adhan` (median and max minute error into `docs/data/boundaries-report.md`), fallback to raw centre − 0.24° when the median exceeds 1 minute, exit 1 if neither passes
-- [ ] T024 [US2] Write calculated entries into `src/data/districts.ts` from `tools/build-boundaries.mjs` (only `source: 'osm'` lines, plus `source` on the `District` interface and header note), make `tools/build-districts.mjs` keep existing `source: 'osm'` lines and emit `source: 'diyanet'`; re-run the tool and commit the regenerated files; make T021 pass
-- [ ] T025 [US2] Implement `reconcileStoredDistrict` in `src/services/location.ts` per research.md Decision 6 and call it in `App.tsx` right after `initializeStorage()` resolves, before scheduling; make T022 pass
+- [ ] T023 [US2] Add the calculated-coordinate stage to `tools/build-boundaries.mjs` per research.md Decision 5: `ref(D) = ref(P) + (centre(D) − centre(P))`, validation on the 868 published districts with `adhan`, comparing times from the predicted coordinate with times from the solved coordinate (which match Diyanet within ±1 min, so no Diyanet download is needed) (median and max minute error into `docs/data/boundaries-report.md`), fallback to raw centre − 0.24° when the median exceeds 1 minute, exit 1 if neither passes
+- [ ] T024 [US2] Write calculated entries into `src/data/districts.ts` from `tools/build-boundaries.mjs` per data-model.md `District.source`, `District.latitude`, `District.longitude` (only `source: 'osm'` lines, plus `source` on the `District` interface and header note), make `tools/build-districts.mjs` keep existing `source: 'osm'` lines and emit `source: 'diyanet'`; re-run the tool and commit the regenerated files; make T021 pass
+- [ ] T025 [US2] Implement `reconcileStoredDistrict` in `src/services/location.ts` per research.md Decision 6 and data-model.md "Stored location" (`location.latitude`, `location.longitude`) and call it in `App.tsx` right after `initializeStorage()` resolves, before scheduling; make T022 pass
 - [ ] T026 [P] [US2] Add the calculated-district note to `src/i18n/tr.ts` ("Diyanet bu ilçe için ayrı vakit yayımlamıyor. Vakitler ilçenin kendi konumundan hesaplandı; Diyanet uygulamasından 1–2 dk farklı olabilir." or shorter after review)
 - [ ] T027 [US2] Show the note for `approximate` districts in `src/screens/HomeScreen.tsx`, `src/features/onboarding/OnboardingScreen.tsx` and `src/screens/SettingsScreen.tsx`; nothing for published districts
 - [ ] T028 [US2] Run `npm test` (diyanet parity must stay green), then device-validation rows 1, 2 and 7 (upgrade from a 0.2.0 install with KADIKÖY) on the emulator; record results

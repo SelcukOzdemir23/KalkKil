@@ -1,5 +1,13 @@
 # Data Model: Location and Qibla Accuracy
 
+## Glossary
+
+- **Calculated district**: a district Diyanet publishes no times for; in data the
+  `approximate` flag (kept for compatibility). User-facing text says "hesaplanan", never
+  "yaklaşık".
+- **Approximate permission**: Android's coarse location grant. User-facing text:
+  "yaklaşık konum izni". Unrelated to the flag above.
+
 ## District (`src/data/districts.ts`, generated)
 
 | Field | Type | Rule |

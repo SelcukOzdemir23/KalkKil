@@ -150,7 +150,7 @@ building edge measured on a map) within the target tolerance.
   a position inside a district missing from the app's list falls back to nearest and is
   marked uncertain.
 - Accuracy radius larger than the district (approximate permission in dense İstanbul): the
-  suggestion lists every district the radius touches, nearest first.
+  suggestion lists the districts the radius touches, nearest first, at most 5.
 - "Yenile" with location off or no fresh fix: the existing message appears; the cached
   position is not silently used.
 - Travel check without permission, with location off, or without a fix within a few seconds:
@@ -169,8 +169,9 @@ building edge measured on a map) within the target tolerance.
 
 - **FR-001**: The district suggestion MUST name the district whose area contains the user's
   position, determined on the phone without any network access.
-- **FR-002**: All 1076 districts, including the 208 without their own Diyanet times, MUST be
-  suggestible.
+- **FR-002**: Every district that has its own area, including the 208 without their own
+  Diyanet times, MUST be suggestible. The province entries of the 30 metropolitan provinces
+  (e.g. "İSTANBUL"), which cover no district area of their own, stay selectable from search.
 - **FR-003**: When the position's accuracy radius crosses a district border, when only
   approximate permission is granted, or when no district contains the position, the
   suggestion MUST be marked uncertain and the user MUST be offered the other candidate

@@ -51,6 +51,9 @@ cd android && ./gradlew assembleDebug
 
 ## Belgeler
 
+- [Constitution](.specify/memory/constitution.md) — değişmez ilkeler (Spec Kit)
+- [docs/ROADMAP.md](docs/ROADMAP.md) — özellikler ve durumları
+- [AGENTS.md](AGENTS.md) — geliştirme akışı ve kurallar
 - [docs/DESIGN.md](docs/DESIGN.md) — palet, tipografi, bileşen kuralları
 - [docs/DECISIONS.md](docs/DECISIONS.md) — kararlar ve ölçümler
 - [docs/RELEASE.md](docs/RELEASE.md) — imzalı APK, GitHub Releases

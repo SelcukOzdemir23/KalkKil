@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "start": "react-native start",
     "test": "TZ=Europe/Istanbul jest",
-    "test:watch": "TZ=Europe/Istanbul jest --watch"
+    "test:watch": "TZ=Europe/Istanbul jest --watch",
+    "verify:privacy": "sh tools/verify-privacy.sh"
   },
   "dependencies": {
     "@notifee/react-native": "^9.1.8",

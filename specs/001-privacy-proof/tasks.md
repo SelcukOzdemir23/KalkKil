@@ -32,7 +32,7 @@ Single React Native project: `src/`, `__tests__/`, `android/app/src/`, `tools/`,
 
 **Purpose**: Validation material the rest of the feature reports into
 
-- [ ] T001 [P] Create `specs/001-privacy-proof/checklists/device-validation.md` from the table in quickstart.md §4 (columns: #, phone, scenario, expected, result, date, notes; all results empty)
+- [X] T001 [P] Create `specs/001-privacy-proof/checklists/device-validation.md` from the table in quickstart.md §4 (columns: #, phone, scenario, expected, result, date, notes; all results empty)
 
 ---
 
@@ -42,8 +42,8 @@ Single React Native project: `src/`, `__tests__/`, `android/app/src/`, `tools/`,
 
 **⚠️ CRITICAL**: US1 and US2 cannot be checked until this phase is complete
 
-- [ ] T002 Create `tools/verify-privacy.sh` per contracts/verify-privacy.md: `set -u`, run from repo root, require `JAVA_HOME`/`ANDROID_HOME`; step 1 `./gradlew :app:processReleaseMainManifest` then grep `android.permission.INTERNET` in `android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml` and on failure print the matching lines of `android/app/build/outputs/logs/manifest-merger-release-report.txt`; step 2 `./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath` and fail on `com.google.android.gms`, `com.google.firebase`, `com.google.android.play` with the artifact and its path; step 3 only with `--apk <path>`: `aapt2 dump permissions` (find `aapt2` under `$ANDROID_HOME/build-tools/*`) and fail on INTERNET; run every step, print `OK`/`FAIL` per step, exit 1 if any failed; make it executable
-- [ ] T003 Add `"verify:privacy": "sh tools/verify-privacy.sh"` to `scripts` in `package.json`
+- [X] T002 Create `tools/verify-privacy.sh` per contracts/verify-privacy.md: `set -u`, run from repo root, require `JAVA_HOME`/`ANDROID_HOME`; step 1 `./gradlew :app:processReleaseMainManifest` then grep `android.permission.INTERNET` in `android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml` and on failure print the matching lines of `android/app/build/outputs/logs/manifest-merger-release-report.txt`; step 2 `./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath` and fail on `com.google.android.gms`, `com.google.firebase`, `com.google.android.play` with the artifact and its path; step 3 only with `--apk <path>`: `aapt2 dump permissions` (find `aapt2` under `$ANDROID_HOME/build-tools/*`) and fail on INTERNET; run every step, print `OK`/`FAIL` per step, exit 1 if any failed; make it executable
+- [X] T003 Add `"verify:privacy": "sh tools/verify-privacy.sh"` to `scripts` in `package.json`
 
 **Checkpoint**: `npm run verify:privacy` runs and currently reports FAIL for both the manifest and the classpath (today's state)
 

@@ -21,3 +21,10 @@ export const KERAHAT_LABELS: Record<KerahatReason, string> = {
   solarNoon: 'Güneş tepedeyken',
   sunset: 'Güneş batarken',
 };
+
+/** İlçe önerisi (GPS) başarısız olduğunda gösterilen mesajlar. */
+export const LOCATION_MESSAGES = {
+  permissionDenied: 'Konum izni reddedildi',
+  unavailable: 'Konum alınamadı. GPS sinyali zayıf veya kapalı olabilir.',
+  noDistrictNearby: 'Yakınınızda bir ilçe bulunamadı',
+} as const;

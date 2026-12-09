@@ -205,3 +205,35 @@ yayınlanacak. Sonuçları:
 - Play'in `targetSdk` dayatması yok; yine de `targetSdk 34` güncellenmeli.
 - Release derlemesi hâlâ debug anahtarıyla imzalanıyor; gerçek keystore ve
   imzalama adımı **yayın öncesi zorunlu**.
+
+---
+
+## 10. İnternet izni yok, Google servisleri yok (2026-12-09)
+
+**Bağlam.** README "konum cihazdan çıkmaz" diyordu ama release manifest'i
+`INTERNET` istiyordu ve `@react-native-community/geolocation` koşulsuz olarak
+`play-services-location` getiriyordu. İddia güvene dayanıyordu.
+
+**Ölçüm (release derlemesi, manifest-merger raporu).**
+
+| Bulgu | Kaynak |
+|---|---|
+| `INTERNET` | bizim manifest **ve** `app.notifee:core` |
+| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE` | `androidx.work` (notifee) |
+| `play-services-{location,base,basement,tasks}` | yalnızca geolocation paketi |
+
+**Karar.**
+
+- `INTERNET` yalnızca debug manifest'inde. `src/release/AndroidManifest.xml`
+  `tools:node="remove"` ile kütüphanelerden gelen kopyayı da siler.
+- Konum: projeye ait `com.kalkkil.location.PlatformLocationModule`, yalnızca
+  `LocationManager`. Android 12+ yaklaşık izinle de GPS denenir; sistem sonucu
+  kabalaştırır.
+- `ACCESS_NETWORK_STATE` kalır: WorkManager onsuz çökebilir, veri gönderemez.
+- `FOREGROUND_SERVICE` notifee'den geliyor, uygulama servis çalıştırmıyor;
+  bildirim paneli özelliğinde (005) yeniden ele alınacak.
+- Denetim tek betikte: `tools/verify-privacy.sh` (yerel, PR, release).
+
+**Doğrulama.** Kontroller bilerek bozulunca (INTERNET geri, play-services
+eklendi) ikisi de nedeni adıyla başarısız oldu. Emülatör sonuçları:
+`specs/001-privacy-proof/checklists/device-validation.md`.

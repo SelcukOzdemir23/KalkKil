@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Release APK internete çıkamaz: bunu iddia değil kanıt yapan dosya.
+  Bizim manifest INTERNET istemiyor ama notifee (app.notifee:core) kendi
+  manifest'inde istiyor; birleştirmede buradaki "remove" onu da, ileride
+  eklenecek başka bir kütüphanenin kopyasını da siler.
+  Doğrulama: npm run verify:privacy (specs/001-privacy-proof).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+</manifest>

@@ -92,10 +92,6 @@ export async function schedulePrayerNotifications(
             importance: AndroidImportance.HIGH,
             pressAction: {id: 'default'},
           },
-          ios: {
-            sound: 'default',
-            interruptionLevel: 'timeSensitive',
-          },
         },
         {
           type: TriggerType.TIMESTAMP,
@@ -121,10 +117,6 @@ export async function sendTestNotification(): Promise<void> {
       channelId: CHANNEL_ID,
       importance: AndroidImportance.HIGH,
       pressAction: {id: 'default'},
-    },
-    ios: {
-      sound: 'default',
-      interruptionLevel: 'timeSensitive',
     },
   });
 }

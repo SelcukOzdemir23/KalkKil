@@ -78,16 +78,3 @@ export function distanceToRingsMeters(lat: number, lon: number, rings: Ring[]): 
   }
   return Math.sqrt(best) * METERS_PER_DEGREE;
 }
-
-/** İki nokta arası düzlem yaklaşımıyla uzaklık, metre. */
-export function distanceMeters(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const scale = Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
-  const dx = (lon2 - lon1) * scale;
-  const dy = lat2 - lat1;
-  return Math.sqrt(dx * dx + dy * dy) * METERS_PER_DEGREE;
-}

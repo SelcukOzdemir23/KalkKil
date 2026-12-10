@@ -22,17 +22,3 @@ export function getDateKey(date: Date = new Date()): string {
     .toString()
     .padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
 }
-
-export function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 6) {
-    return 'Gece';
-  }
-  if (hour < 12) {
-    return 'Günaydın';
-  }
-  if (hour < 18) {
-    return 'İyi günler';
-  }
-  return 'İyi akşamlar';
-}

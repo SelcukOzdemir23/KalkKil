@@ -84,22 +84,6 @@ async function readPermission(ask: boolean): Promise<LocationPermission> {
   );
 }
 
-export async function checkLocationPermission(): Promise<boolean> {
-  try {
-    return (await readPermission(false)) !== 'denied';
-  } catch {
-    return false;
-  }
-}
-
-export async function requestLocationPermission(): Promise<boolean> {
-  try {
-    return (await readPermission(true)) !== 'denied';
-  } catch {
-    return false;
-  }
-}
-
 function getPosition(
   accuracy: 'precise' | 'coarse',
   timeout: number,

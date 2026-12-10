@@ -46,8 +46,10 @@ have been run on a physical phone.
 
 ## v2 (not in v1.5, not in the code)
 
-- prayer tracking ("kılındı")
+- prayer tracking: a tracking screen where each prayer can be marked as
+  prayed ("kılındı") and the record kept on the device (owner, 2026-12-10)
+- notification sounds: choice of sounds for reminders, e.g. bird song and
+  similar calm options, besides adhan (owner, 2026-12-10)
 - Hijri date
-- adhan sound
 - English UI
 - F-Droid distribution

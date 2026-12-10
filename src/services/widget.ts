@@ -1,6 +1,8 @@
 import {NativeModules, Platform} from 'react-native';
 import {DailyTimes, buildWidgetSchedule} from '../domain/prayer';
-import {PRAYER_LABELS} from '../i18n/tr';import {getUpcomingDays} from './upcoming-days';
+import {PRAYER_LABELS} from '../i18n/tr';
+import {setPanelEnabledSetting} from './storage';
+import {getUpcomingDays} from './upcoming-days';
 
 const {PrayerWidgetBridge} = NativeModules;
 
@@ -45,5 +47,16 @@ export function syncWidget(times: DailyTimes): void {
     PrayerWidgetBridge.syncSchedule(schedule.names, schedule.timestamps);
   } catch {
     // Widget güncellenemedi; uygulama akışını etkilemez.
+  }
+}
+
+/**
+ * Bildirim paneli (spec 005). Tercih yerel tarafta da tutulur, çünkü vakit
+ * geçişinde ve açılışta bildirimi JS olmadan yerel taraf kurar.
+ */
+export function setPanelEnabled(enabled: boolean): void {
+  setPanelEnabledSetting(enabled);
+  if (Platform.OS === 'android' && PrayerWidgetBridge?.setPanelEnabled) {
+    PrayerWidgetBridge.setPanelEnabled(enabled);
   }
 }

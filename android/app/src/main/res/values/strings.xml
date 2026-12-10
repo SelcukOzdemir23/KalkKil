@@ -2,4 +2,6 @@
     <string name="app_name">KalkKıl</string>
     <string name="widget_description">Bir sonraki ezan vaktini ve kalan süreyi gösterir</string>
     <string name="widget_remaining">kaldı</string>
+    <string name="panel_channel">Vakit paneli</string>
+    <string name="panel_channel_description">Bildirim panelinde sıradaki vakit ve geri sayım</string>
 </resources>

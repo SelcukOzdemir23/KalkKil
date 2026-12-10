@@ -26,4 +26,13 @@
     <!-- Manifest teması. API 31 öncesi açık temayla aynı; v31'de splash zemini farklı. -->
     <style name="AppTheme.Launch" parent="AppTheme.Light" />
 
+
+    <!-- Genişletilmiş paneldeki vakit hücresi: ad ve saat iki satır. -->
+    <style name="PanelDayCell" parent="TextAppearance.Compat.Notification.Line2">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
+    </style>
 </resources>

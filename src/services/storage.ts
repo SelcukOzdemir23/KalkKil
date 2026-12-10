@@ -11,6 +11,7 @@ const KEYS = {
   DISTRICT: 'location.district',
   NOTIFICATIONS_ENABLED: 'settings.notifications',
   NOTIFICATION_TIMING: 'settings.notifTiming',
+  PANEL_NOTIFICATION: 'settings.panelNotification',
   NOTIFICATION_FAJR: 'settings.notifFajr',
   NOTIFICATION_SUNRISE: 'settings.notifSunrise',
   NOTIFICATION_DHUHR: 'settings.notifDhuhr',
@@ -166,6 +167,15 @@ export function getNotificationsEnabled(): boolean {
 
 export function setNotificationsEnabled(enabled: boolean): void {
   setValue(KEYS.NOTIFICATIONS_ENABLED, enabled);
+}
+
+/** Bildirim panelinde vakitler (spec 005); varsayılan açık. */
+export function getPanelEnabled(): boolean {
+  return getBoolean(KEYS.PANEL_NOTIFICATION) ?? true;
+}
+
+export function setPanelEnabledSetting(enabled: boolean): void {
+  setValue(KEYS.PANEL_NOTIFICATION, enabled);
 }
 
 export function getNotificationTiming(): number {

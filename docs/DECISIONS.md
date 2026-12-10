@@ -337,3 +337,23 @@ düşürebiliyordu; bunu gösteren hiçbir yer yoktu (spec 004).
 **Ölçüm.** API 34 emülatörü, ekran kapalı: 1 dakikalık deneme zamanında geldi.
 İzin ve pil diyaloğundan dönünce liste kendiliğinden güncellendi.
 
+## 14. Bildirim panelinde vakitler (2026-12-10)
+
+**Bağlam.** Widget'ı herkes eklemiyor, bildirim panelini herkes açıyor. Anayasa III
+foreground servisi yasaklıyor (spec 005).
+
+**Karar.**
+
+- **Sıradan bir bildirim, widget'ın alarmıyla.** `PanelNotifier` bildirimi
+  `PrayerWidgetProvider.refreshAll` içinde kurar. Bu yol zaten her vakit
+  geçişinde (tam zamanlı alarm), açılışta (`BootReceiver`) ve JS planı yazınca
+  çalışıyor. Yeni alarm, yeni izin, servis yok. Kaydırılıp kapatılan bildirim
+  bir sonraki geçişte geri gelir.
+- **Sayaç `Chronometer`.** Widget'taki gibi; saniyede bir uyanan kod yok.
+  Genişletilince sıradaki vaktin gününün altı vakti görünür.
+- **Düşük önem, ikon kabul.** En düşük önem durum çubuğu ikonunu gizliyor ama
+  Android 12+ bildirimi tek satıra indirip sayacı saklıyor. Sahip sayacı seçti:
+  kanal `IMPORTANCE_LOW`, sessiz, titreşimsiz, rozetsiz.
+- **Varsayılan açık.** Ayarlar'daki "Bildirim panelinde vakitler" kapatır; tercih
+  yerel tarafta da tutulur, çünkü bildirimi JS olmadan yerel taraf kurar.
+

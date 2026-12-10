@@ -24,12 +24,13 @@ import {detectDistrict, selectedDistrict} from '../services/location';
 import {requestNotificationPermission} from '../services/notifications';
 import {useReadiness} from '../hooks/useReadiness';
 import {ReadinessScreen, summaryLine} from '../features/readiness/ReadinessScreen';
-import {getAppVersion} from '../services/widget';
+import {getAppVersion, setPanelEnabled} from '../services/widget';
 import {
   saveLocation,
   setLocationPermissionGranted,
   getLocationLabel,
   getLocation,
+  getPanelEnabled,
 } from '../services/storage';
 
 // ─── Yerel düzen parçaları ────────────────────────────────────
@@ -183,6 +184,11 @@ export function SettingsScreen() {
   const [locationLoading, setLocationLoading] = useState(false);
   const readiness = useReadiness();
   const [readinessOpen, setReadinessOpen] = useState(false);
+  const [panel, setPanel] = useState(getPanelEnabled);
+  const togglePanel = useCallback(() => {
+    setPanel(!panel);
+    setPanelEnabled(!panel);
+  }, [panel]);
   const currentLabel = getLocationLabel();
   const savedLocation = getLocation();
   const current = selectedDistrict();
@@ -337,6 +343,14 @@ export function SettingsScreen() {
               </View>
             </>
           )}
+
+          <Divider />
+          <SwitchRow
+            title={M.panel}
+            subtitle={M.panelHint}
+            value={panel}
+            onValueChange={togglePanel}
+          />
 
           <Divider />
           <ActionRow

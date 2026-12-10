@@ -23,6 +23,9 @@ const KEYS = {
   ONBOARDING_DONE: 'app.onboardingDone',
   TRAVEL_LAST_CHECK: 'travel.lastCheckAt',
   TRAVEL_DISMISSED: 'travel.dismissed',
+  READINESS_MAKER_CONFIRMED: 'readiness.makerConfirmed',
+  READINESS_NOTICE_DISMISSED_AT: 'readiness.noticeDismissedAt',
+  READINESS_TEST_AT: 'readiness.testAt',
 } as const;
 
 /**
@@ -259,4 +262,36 @@ export function getOnboardingCompleted(): boolean {
 
 export function setOnboardingCompleted(): void {
   setValue(KEYS.ONBOARDING_DONE, true);
+}
+
+// ─── Hatırlatma hazırlığı (spec 004) ───
+
+export function getMakerConfirmed(): boolean {
+  return getBoolean(KEYS.READINESS_MAKER_CONFIRMED) === true;
+}
+
+export function setMakerConfirmed(): void {
+  setValue(KEYS.READINESS_MAKER_CONFIRMED, true);
+}
+
+/** Ana ekran notunun kapatıldığı an (epoch ms). */
+export function getNoticeDismissedAt(): number | undefined {
+  return getNumber(KEYS.READINESS_NOTICE_DISMISSED_AT);
+}
+
+export function setNoticeDismissedAt(time: number): void {
+  setValue(KEYS.READINESS_NOTICE_DISMISSED_AT, time);
+}
+
+/** Bekleyen zamanlı testin çalacağı an (epoch ms). */
+export function getReadinessTestAt(): number | undefined {
+  return getNumber(KEYS.READINESS_TEST_AT);
+}
+
+export function setReadinessTestAt(time: number | undefined): void {
+  if (time === undefined) {
+    removeValue(KEYS.READINESS_TEST_AT);
+  } else {
+    setValue(KEYS.READINESS_TEST_AT, time);
+  }
 }

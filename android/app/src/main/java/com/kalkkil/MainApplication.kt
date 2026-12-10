@@ -14,6 +14,7 @@ import com.facebook.soloader.SoLoader
 import com.kalkkil.bridge.WidgetBridgePackage
 import com.kalkkil.compass.CompassPackage
 import com.kalkkil.location.PlatformLocationPackage
+import com.kalkkil.readiness.ReadinessPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -24,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
               add(WidgetBridgePackage())
               add(PlatformLocationPackage())
               add(CompassPackage())
+              add(ReadinessPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

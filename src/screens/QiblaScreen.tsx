@@ -1,5 +1,13 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {View, Animated, Vibration, ScrollView, useWindowDimensions} from 'react-native';
+import {
+  AppState,
+  View,
+  Animated,
+  Vibration,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
+import {useIsFocused} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   calculateQiblaBearing,
@@ -48,6 +56,17 @@ export function QiblaScreen() {
 
   const compassRotation = useRef(new Animated.Value(0)).current;
   const lastVibrationRef = useRef(0);
+  // Sekmeler bağlı kalır: pusula yalnızca Kıble açıkken ve uygulama öndeyken
+  // dinlenir, yoksa başka ekrandayken de titreşir.
+  const focused = useIsFocused();
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state =>
+      setForeground(state === 'active'),
+    );
+    return () => sub.remove();
+  }, []);
+  const listening = focused && foreground;
 
   const landscape = width > height;
   const usableW = width - insets.left - insets.right - SIDE_PADDING * 2;
@@ -85,7 +104,12 @@ export function QiblaScreen() {
   }, []);
 
   useEffect(() => {
-    if (!sensorAvailable || latitude === undefined || longitude === undefined) {
+    if (
+      !listening ||
+      !sensorAvailable ||
+      latitude === undefined ||
+      longitude === undefined
+    ) {
       return;
     }
 
@@ -120,7 +144,7 @@ export function QiblaScreen() {
       unsubscribe();
       setIsAligned(false);
     };
-  }, [qiblaBearing, compassRotation, sensorAvailable, latitude, longitude]);
+  }, [listening, qiblaBearing, compassRotation, sensorAvailable, latitude, longitude]);
 
   if (latitude === undefined || longitude === undefined) {
     return (

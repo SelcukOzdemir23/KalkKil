@@ -106,10 +106,9 @@ export function TravelBanner({
       accessibilityLiveRegion="polite"
       style={{
         marginTop: spacing.lg,
-        borderWidth: 1,
-        borderColor: palette.hairlineStrong,
-        borderRadius: radius.md,
-        paddingHorizontal: spacing.md,
+        backgroundColor: palette.surface,
+        borderRadius: radius.card,
+        paddingHorizontal: spacing.lg,
         paddingTop: spacing.md,
       }}>
       <Text variant="body">{DISTRICT_MESSAGES.travelSeen(district)}</Text>

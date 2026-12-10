@@ -2,7 +2,8 @@
  * İki tema, tek yapı.
  *
  * Yön: **ölçü aleti**. Uygulamanın işi günü ölçmek; arayüz de bir alet gibi
- * davranıyor — soğuk taş-yeşil zemin, mürekkep metin, tek çini yeşili vurgu.
+ * davranıyor — soğuk taş zemin, beyaz yüzeyler, mürekkep metin, tek çini
+ * firuzesi vurgu (spec 006; önceki çini yeşili #186A5E).
  *
  * Neden bu palet: sıcak krem + serif + kiremit kırmızısı, mobil uygulamalarda
  * en sık görülen varsayılan ve uygulamayı jenerik gösteriyordu. Zemin bilinçli
@@ -40,58 +41,71 @@ export interface Palette {
   needle: string;
 
   overlay: string;
+
+  /** Gün ışığı şeridi (spec 006): gece, alacakaranlık (şafak/akşam), gündüz. */
+  skyNight: string;
+  skyTwilight: string;
+  skyDay: string;
 }
 
 export const lightPalette: Palette = {
-  background: '#E6E8E1',
-  surface: '#EFF1EB',
-  surfaceMuted: '#DBDED5',
+  background: '#ECEFEA',
+  surface: '#FFFFFF',
+  surfaceMuted: '#E1E5DF',
 
-  ink: '#101C19',
-  inkMuted: 'rgba(16, 28, 25, 0.66)',
-  inkSubtle: 'rgba(16, 28, 25, 0.56)',
+  ink: '#0F1C1D',
+  inkMuted: 'rgba(15, 28, 29, 0.72)',
+  inkSubtle: 'rgba(15, 28, 29, 0.56)',
 
-  hairline: 'rgba(16, 28, 25, 0.14)',
-  hairlineStrong: 'rgba(16, 28, 25, 0.30)',
+  hairline: 'rgba(15, 28, 29, 0.10)',
+  hairlineStrong: 'rgba(15, 28, 29, 0.26)',
 
-  accent: '#186A5E',
-  accentSoft: 'rgba(24, 106, 94, 0.10)',
-  accentFaint: 'rgba(24, 106, 94, 0.20)',
-  accentMuted: 'rgba(24, 106, 94, 0.62)',
+  accent: '#0B6E78',
+  accentSoft: 'rgba(11, 110, 120, 0.12)',
+  accentFaint: 'rgba(11, 110, 120, 0.22)',
+  accentMuted: 'rgba(11, 110, 120, 0.62)',
 
   success: '#2F6B45',
   successSoft: 'rgba(47, 107, 69, 0.12)',
 
-  compassNorth: '#186A5E',
+  compassNorth: '#0B6E78',
   compassSouth: '#86816C',
-  needle: '#186A5E',
+  needle: '#0B6E78',
 
-  overlay: 'rgba(16, 28, 25, 0.55)',
+  overlay: 'rgba(15, 28, 29, 0.55)',
+
+  skyNight: '#2B3A55',
+  skyTwilight: '#E8A066',
+  skyDay: '#F2D27A',
 };
 
 export const darkPalette: Palette = {
-  background: '#0B1211',
-  surface: '#111A18',
-  surfaceMuted: '#070D0C',
+  background: '#0A1314',
+  surface: '#132022',
+  surfaceMuted: '#070E0F',
 
-  ink: '#E3E6DD',
-  inkMuted: 'rgba(227, 230, 221, 0.64)',
-  inkSubtle: 'rgba(227, 230, 221, 0.50)',
+  ink: '#E4EAE7',
+  inkMuted: 'rgba(228, 234, 231, 0.72)',
+  inkSubtle: 'rgba(228, 234, 231, 0.52)',
 
-  hairline: 'rgba(227, 230, 221, 0.13)',
-  hairlineStrong: 'rgba(227, 230, 221, 0.26)',
+  hairline: 'rgba(228, 234, 231, 0.12)',
+  hairlineStrong: 'rgba(228, 234, 231, 0.26)',
 
-  accent: '#55B9A7',
-  accentSoft: 'rgba(85, 185, 167, 0.14)',
-  accentFaint: 'rgba(85, 185, 167, 0.22)',
-  accentMuted: 'rgba(85, 185, 167, 0.66)',
+  accent: '#4FC3C8',
+  accentSoft: 'rgba(79, 195, 200, 0.14)',
+  accentFaint: 'rgba(79, 195, 200, 0.24)',
+  accentMuted: 'rgba(79, 195, 200, 0.66)',
 
   success: '#7FBF98',
   successSoft: 'rgba(127, 191, 152, 0.14)',
 
-  compassNorth: '#55B9A7',
+  compassNorth: '#4FC3C8',
   compassSouth: '#9A957F',
-  needle: '#55B9A7',
+  needle: '#4FC3C8',
 
   overlay: 'rgba(0, 0, 0, 0.62)',
+
+  skyNight: '#33476B',
+  skyTwilight: '#D98A55',
+  skyDay: '#C9A94F',
 };

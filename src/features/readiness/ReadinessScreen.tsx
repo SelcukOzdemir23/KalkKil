@@ -44,10 +44,9 @@ function FixButton({label, onPress}: {label: string; onPress: () => void}) {
       contentStyle={({pressed}) => ({
         minHeight: touchTarget,
         justifyContent: 'center',
-        paddingHorizontal: spacing.md,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: palette.hairlineStrong,
+        paddingHorizontal: spacing.lg,
+        borderRadius: radius.full,
+        backgroundColor: palette.accentSoft,
         opacity: pressed ? 0.6 : 1,
       })}>
       <Text variant="label" tone="accent">
@@ -193,7 +192,7 @@ function Content({onClose}: {onClose: () => void}) {
         contentContainerStyle={{
           paddingTop: insets.top + spacing.lg,
           paddingBottom: insets.bottom + spacing.xxl,
-          paddingHorizontal: 22,
+          paddingHorizontal: spacing.lg,
         }}>
         <View style={{flexDirection: 'row', alignItems: 'center', gap: spacing.md}}>
           <Text variant="title" accessibilityRole="header" style={{flex: 1}}>

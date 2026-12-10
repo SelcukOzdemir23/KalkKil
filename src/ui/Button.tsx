@@ -45,17 +45,11 @@ export function Button({
         minHeight: touchTarget,
         paddingVertical: spacing.md,
         paddingHorizontal: spacing.xl,
-        borderRadius: radius.sm,
+        borderRadius: radius.full,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: isPrimary
-          ? palette.accent
-          : pressed
-          ? palette.accentSoft
-          : 'transparent',
-        borderWidth: isPrimary ? 0 : 1,
-        borderColor: palette.hairlineStrong,
-        opacity: disabled ? 0.4 : busy ? 0.7 : pressed && isPrimary ? 0.85 : 1,
+        backgroundColor: isPrimary ? palette.accent : palette.accentSoft,
+        opacity: disabled ? 0.4 : busy ? 0.7 : pressed ? 0.8 : 1,
       })}>
       {busy ? (
         <ActivityIndicator

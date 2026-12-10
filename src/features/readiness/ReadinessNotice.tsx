@@ -17,10 +17,9 @@ export function ReadinessNotice({onOpen, onDismiss}: {onOpen: () => void; onDism
         marginTop: spacing.lg,
         flexDirection: 'row',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: palette.hairlineStrong,
-        borderRadius: radius.md,
-        paddingLeft: spacing.md,
+        backgroundColor: palette.surface,
+        borderRadius: radius.card,
+        paddingLeft: spacing.lg,
       }}>
       <Touchable
         accessibilityRole="button"

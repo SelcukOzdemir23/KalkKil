@@ -11,7 +11,8 @@ export type GlyphName =
   | 'reminder'
   | 'night'
   | 'chevron'
-  | 'locate';
+  | 'locate'
+  | 'settings';
 
 export type GlyphTone = 'ink' | 'muted' | 'accent';
 
@@ -31,6 +32,7 @@ export const GLYPH_NAMES: readonly GlyphName[] = [
   'night',
   'chevron',
   'locate',
+  'settings',
 ];
 
 /** Tek çizgi kalınlığı (24 ızgarada). DESIGN.md "Glifler". */
@@ -112,6 +114,15 @@ const GLYPHS: Record<GlyphName, Part[]> = {
     line(4, 12, 9, 12),
     line(15, 12, 20, 12),
     node(18.5, 5.5, 3.5),
+  ],
+  // Ayarlar: üç cetvel, her birinde farklı yerde bir sürgü düğümü.
+  settings: [
+    line(3, 6, 21, 6),
+    node(15, 6, 5),
+    line(3, 12, 21, 12),
+    node(8, 12, 5),
+    line(3, 18, 21, 18),
+    node(17, 18, 5),
   ],
 };
 

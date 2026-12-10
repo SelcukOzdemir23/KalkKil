@@ -364,3 +364,24 @@ foreground servisi yasaklıyor (spec 005).
 - **Varsayılan açık.** Ayarlar'daki "Bildirim panelinde vakitler" kapatır; tercih
   yerel tarafta da tutulur, çünkü bildirimi JS olmadan yerel taraf kurar.
 
+## 15. Tasarım cilası: firuze, kartlar, gün ışığı şeridi (2026-12-10)
+
+**Bağlam.** Sahibin ölçütleri (spec 006): jenerik görünmeyecek, kendine has
+olacak, okunur ve düzenli olacak, alt gezinme ve Ayarlar modernleşecek. 003'ün
+yönü (ölçü aleti) korunurken küçük mono büyük harf etiketler okunmuyordu, saat
+çentikli orantılı eksen kalabalık bulundu.
+
+**Karar.**
+
+- **Firuze.** Vurgu `#0B6E78` / `#4FC3C8`; zemin taş, yüzey beyaz / koyu
+  yüzey. Kontrast testleri iki temada geçiyor (accent zemine 5.1 / 8.9).
+  Yerel renkler (`colors.xml`) aynı değerler; test eşitliği denetliyor.
+- **Etiket Archivo Medium 13, cümle düzeni.** `upperTr` ve `ui/Chip`
+  kaldırıldı; kaynak taramasına `casing` kuralı eklendi.
+- **Gün ışığı şeridi.** Eşit aralıklı altı satır + gökyüzü bandı + "şimdi"
+  halkası. Bant renkleri vurgu değil, veri (`sky*`). Kerahat şeritten
+  çıkarıldı; etkin kerahat altta yazıyla.
+- **Yüzen alt çubuk ve kartlar.** Gölge yok; ayrım yüzey rengiyle.
+
+**Ölçüm.** API 34 emülatörü, açık ve koyu tema: altı satır, hero kartı ve alt
+çubuk tek ekrana sığıyor; kaydırınca içerik durum çubuğunun altına girmiyor.

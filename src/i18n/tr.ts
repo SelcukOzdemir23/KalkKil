@@ -149,7 +149,7 @@ export const SETTINGS_MESSAGES = {
   notificationsHint: 'Ezan öncesi veya tam vaktinde hatırlatma',
   leadQuestion: 'Ne kadar önce?',
   leadOptions: [
-    {label: 'Tam vaktinde', value: 0},
+    {label: 'Vaktinde', value: 0},
     {label: '5 dk önce', value: 5},
     {label: '15 dk önce', value: 15},
     {label: '30 dk önce', value: 30},

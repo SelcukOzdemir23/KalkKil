@@ -13,6 +13,7 @@ import {NextPrayerHero} from '../features/prayer-times/NextPrayerHero';
 import {findActiveKerahat, isSameDay} from '../domain/prayer';
 import {COMMON, HOME_MESSAGES, KERAHAT_LABELS, PRAYER_LABELS} from '../i18n/tr';
 import {useTheme} from '../theme/ThemeProvider';
+import {StatusScrim} from '../ui/StatusScrim';
 import {Text} from '../ui/Text';
 import {useReadiness} from '../hooks/useReadiness';
 import {shouldShowHomeNotice} from '../domain/readiness';
@@ -248,7 +249,7 @@ export function HomeScreen() {
         contentContainerStyle={{
           paddingTop: insets.top + spacing.lg,
           paddingBottom: spacing.xxl,
-          paddingHorizontal: 22,
+          paddingHorizontal: spacing.lg,
         }}
         showsVerticalScrollIndicator={false}>
         <View
@@ -268,14 +269,6 @@ export function HomeScreen() {
             {dateStr}
           </Text>
         </View>
-
-        <View
-          style={{
-            height: 1,
-            marginTop: spacing.md,
-            backgroundColor: palette.hairlineStrong,
-          }}
-        />
 
         <CalculatedNote district={current} />
 
@@ -297,19 +290,18 @@ export function HomeScreen() {
           </Text>
         ) : null}
 
-        <View style={{marginTop: spacing.xxl}}>
+        <View style={{marginTop: spacing.lg}}>
           <NextPrayerHero nextPrayer={nextPrayer} countdown={countdown} />
         </View>
 
-        <View style={{marginTop: spacing.xxl}}>
+        <View style={{marginTop: spacing.md}}>
           {!isSameDay(now, dailyTimes ? dailyTimes.fajr : now) && (
-            <Text variant="label" tone="accent" style={{marginBottom: spacing.md}}>
+            <Text variant="label" tone="accent" style={{marginBottom: spacing.sm}}>
               {HOME_MESSAGES.tomorrow}
             </Text>
           )}
           <DayTimeline
             entries={entries}
-            kerahatWindows={kerahatWindows}
             now={now}
           />
         </View>
@@ -336,6 +328,7 @@ export function HomeScreen() {
           </View>
         )}
       </ScrollView>
+      <StatusScrim />
 
       <AlertModal
         visible={alertState.visible}

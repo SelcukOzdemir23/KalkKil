@@ -18,6 +18,7 @@ import {reconcileStoredDistrict} from './src/services/location';
 import {ThemeRoot, useTheme, lightPalette} from './src/theme';
 import {Text} from './src/ui/Text';
 import {Touchable} from './src/ui/Touchable';
+import {Glyph, type GlyphName} from './src/ui/Glyph';
 import {A11Y_MESSAGES, TAB_LABELS} from './src/i18n/tr';
 import {OnboardingScreen} from './src/features/onboarding/OnboardingScreen';
 
@@ -31,63 +32,87 @@ const Tab = createBottomTabNavigator();
  * ince bir vurgu çizgisi var. Sekme adları etiket ölçeğinde (mono, büyük harf),
  * yani aletin diğer etiketleriyle aynı dil.
  */
+const TAB_GLYPHS: Record<string, GlyphName> = {
+  Vakitler: 'reminder',
+  Kible: 'qibla',
+  Ayarlar: 'settings',
+};
+
+/**
+ * Yüzen alt gezinme (spec 006): zeminden ayrılan yuvarlak bir yüzey, her
+ * sekmede glif ve etiket; seçili sekmenin glifi vurgu renginde bir hapın içinde.
+ */
 function TabBar({state, navigation}: BottomTabBarProps) {
-  const {palette} = useTheme();
+  const {palette, spacing, radius} = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View
-      accessibilityRole="tablist"
       style={{
-        flexDirection: 'row',
         backgroundColor: palette.background,
-        borderTopWidth: 1,
-        borderTopColor: palette.hairline,
-        paddingBottom: insets.bottom,
+        paddingHorizontal: spacing.lg,
+        paddingTop: spacing.xs,
+        paddingBottom: insets.bottom + spacing.sm,
       }}>
-      {state.routes.map((route, index) => {
-        const focused = state.index === index;
-        const label = TAB_LABELS[route.name] ?? route.name;
+      <View
+        accessibilityRole="tablist"
+        style={{
+          flexDirection: 'row',
+          backgroundColor: palette.surface,
+          borderRadius: radius.bar,
+          paddingVertical: spacing.xs,
+          paddingHorizontal: spacing.xs,
+        }}>
+        {state.routes.map((route, index) => {
+          const focused = state.index === index;
+          const label = TAB_LABELS[route.name] ?? route.name;
 
-        return (
-          <Touchable
-            key={route.key}
-            accessibilityRole="tab"
-            accessibilityState={{selected: focused}}
-            accessibilityLabel={A11Y_MESSAGES.tab(label, focused)}
-            onPress={() => {
-              const event = navigation.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
-              if (!focused && !event.defaultPrevented) {
-                navigation.navigate(route.name);
-              }
-            }}
-            style={{flex: 1}}
-            contentStyle={({pressed}) => ({
-              paddingVertical: 16,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.6 : 1,
-            })}>
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 2,
-                backgroundColor: focused ? palette.accent : 'transparent',
+          return (
+            <Touchable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{selected: focused}}
+              accessibilityLabel={A11Y_MESSAGES.tab(label, focused)}
+              onPress={() => {
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !event.defaultPrevented) {
+                  navigation.navigate(route.name);
+                }
               }}
-            />
-            <Text variant="label" tone={focused ? 'accent' : 'muted'}>
-              {label}
-            </Text>
-          </Touchable>
-        );
-      })}
+              style={{flex: 1}}
+              contentStyle={({pressed}) => ({
+                paddingVertical: spacing.xs,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: spacing.xs,
+                opacity: pressed ? 0.6 : 1,
+              })}>
+              <View
+                style={{
+                  width: 56,
+                  height: 30,
+                  borderRadius: radius.full,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: focused ? palette.accentSoft : 'transparent',
+                }}>
+                <Glyph
+                  name={TAB_GLYPHS[route.name] ?? 'info'}
+                  size={20}
+                  tone={focused ? 'accent' : 'muted'}
+                />
+              </View>
+              <Text variant="label" tone={focused ? 'accent' : 'muted'}>
+                {label}
+              </Text>
+            </Touchable>
+          );
+        })}
+      </View>
     </View>
   );
 }

@@ -16,6 +16,10 @@ export const radius = {
   md: 4,
   lg: 6,
   xl: 8,
+  /** Yüzey kartları (spec 006). */
+  card: 16,
+  /** Yüzen alt gezinme çubuğu. */
+  bar: 22,
   full: 999,
 } as const;
 
@@ -59,8 +63,8 @@ export type TextVariant =
 /**
  * Tipografi ölçeği.
  *
- * İki aile, iki iş: **Archivo** (grotesk) başlık ve gövde, **IBM Plex Mono**
- * her sayı ve küçük etiket. Saatler mono olduğu için alt alta gelen vakitler
+ * İki aile, iki iş: **Archivo** (grotesk) başlık, gövde ve etiket; **IBM Plex
+ * Mono** yalnızca sayılar. Saatler mono olduğu için alt alta gelen vakitler
  * aynı genişlikte duruyor ve geri sayım akarken metin zıplamıyor.
  *
  * DİKKAT: `fontVariant: ['tabular-nums']` **kullanılmaz**. Android'de bu özellik
@@ -71,9 +75,9 @@ export type TextVariant =
  * mobilde en sık görülen varsayılan. Uygulama bir ölçü aleti gibi okunsun
  * istendiği için grotesk + mono seçildi.
  *
- * `label` büyük harfle gösterilir: küçük plastik etiketler, almanak başlığı
- * değil. Büyütme `textTransform` ile yapılmaz (Türkçe kuralı bilinmiyor,
- * "YENILE" çıkıyor); `ui/Text` metni `upperTr` ile çevirir.
+ * `label` cümle düzeninde, Archivo Medium (spec 006). Önceki mono + büyük harf
+ * etiketler küçük boyutta okunmuyordu. `textTransform: 'uppercase'` yasak
+ * (platform Türkçe kuralını bilmiyor, "YENILE" çıkıyor).
  */
 export const typography: Record<TextVariant, TextStyle> = {
   display: {
@@ -97,10 +101,9 @@ export const typography: Record<TextVariant, TextStyle> = {
   body: {fontFamily: regular, fontSize: 15, lineHeight: 21},
   caption: {fontFamily: regular, fontSize: 13, lineHeight: 18},
   label: {
-    fontFamily: mono,
-    fontSize: 10.5,
-    lineHeight: 14,
-    letterSpacing: 1.1,
+    fontFamily: medium,
+    fontSize: 13,
+    lineHeight: 18,
   },
   numeric: {
     fontFamily: mono,

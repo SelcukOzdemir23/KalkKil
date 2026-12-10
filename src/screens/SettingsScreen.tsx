@@ -3,9 +3,10 @@ import {View, ScrollView, Switch, ActivityIndicator} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useAppContext} from '../context/AppContext';
 import {AlertModal, type AlertKind} from '../components/AlertModal';
-import {Chip} from '../ui/Chip';
 import {Divider} from '../ui/Divider';
 import {Glyph} from '../ui/Glyph';
+import {Segmented} from '../ui/Segmented';
+import {StatusScrim} from '../ui/StatusScrim';
 import {Text} from '../ui/Text';
 import {Touchable} from '../ui/Touchable';
 import {useTheme} from '../theme/ThemeProvider';
@@ -35,19 +36,27 @@ import {
 
 // ─── Yerel düzen parçaları ────────────────────────────────────
 
+/** Başlık kartın üstünde, satırlar yüzey kartında (spec 006). */
 function Section({title, children}: {title: string; children: ReactNode}) {
-  const {spacing} = useTheme();
+  const {palette, radius, spacing} = useTheme();
 
   return (
-    <View style={{marginTop: spacing.xxl}}>
+    <View style={{marginTop: spacing.xl}}>
       <Text
         variant="label"
         tone="muted"
         accessibilityRole="header"
-        style={{marginBottom: spacing.xs}}>
+        style={{marginBottom: spacing.sm, marginLeft: spacing.xs}}>
         {title}
       </Text>
-      {children}
+      <View
+        style={{
+          backgroundColor: palette.surface,
+          borderRadius: radius.card,
+          paddingHorizontal: spacing.lg,
+        }}>
+        {children}
+      </View>
     </View>
   );
 }
@@ -259,11 +268,11 @@ export function SettingsScreen() {
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + spacing.lg,
-          paddingBottom: insets.bottom + spacing.xxl,
-          paddingHorizontal: 22,
+          paddingBottom: spacing.xxl,
+          paddingHorizontal: spacing.lg,
         }}
         showsVerticalScrollIndicator={false}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" style={{marginLeft: spacing.xs}}>
           {M.title}
         </Text>
 
@@ -293,10 +302,9 @@ export function SettingsScreen() {
               contentStyle={({pressed}) => ({
                 minHeight: touchTarget,
                 justifyContent: 'center',
-                paddingHorizontal: spacing.md,
-                borderRadius: radius.md,
-                borderWidth: 1,
-                borderColor: palette.hairlineStrong,
+                borderRadius: radius.full,
+                backgroundColor: palette.accentSoft,
+                paddingHorizontal: spacing.lg,
                 opacity: locationLoading ? 0.5 : pressed ? 0.6 : 1,
               })}>
               {locationLoading ? (
@@ -330,16 +338,12 @@ export function SettingsScreen() {
                 <Text variant="caption" tone="muted" style={{marginBottom: spacing.md}}>
                   {M.leadQuestion}
                 </Text>
-                <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
-                  {M.leadOptions.map(option => (
-                    <Chip
-                      key={option.value}
-                      label={option.label}
-                      selected={notificationTiming === option.value}
-                      onPress={() => setNotificationTiming(option.value)}
-                    />
-                  ))}
-                </View>
+                <Segmented
+                  options={M.leadOptions}
+                  value={notificationTiming}
+                  onChange={setNotificationTiming}
+                  accessibilityLabel={M.leadQuestion}
+                />
               </View>
             </>
           )}
@@ -393,6 +397,7 @@ export function SettingsScreen() {
           {COMMON.footer}
         </Text>
       </ScrollView>
+      <StatusScrim />
 
       <AlertModal
         visible={alertState.visible}

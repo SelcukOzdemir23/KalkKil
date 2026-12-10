@@ -7,25 +7,7 @@ import {scan, type Rule} from './ui-rules';
  * Sayılar tam eşleşmelidir: bir ihlal düzeltildiğinde satır da azaltılır, böylece liste
  * yalnızca küçülür. T037 ve T046 sonunda liste boş olmalı.
  */
-const ALLOWED: Record<string, {count: number; task: string}> = {
-  'App.tsx|pressable': {count: 1, task: 'T046'},
-  'src/components/ErrorBoundary.tsx|pressable': {count: 1, task: 'T046'},
-  'src/components/ErrorBoundary.tsx|text': {count: 3, task: 'T032'},
-  'src/features/onboarding/OnboardingScreen.tsx|lucide': {count: 1, task: 'T033'},
-  'src/features/onboarding/OnboardingScreen.tsx|pressable': {count: 1, task: 'T046'},
-  'src/features/onboarding/OnboardingScreen.tsx|prop': {count: 2, task: 'T032'},
-  'src/features/onboarding/OnboardingScreen.tsx|text': {count: 8, task: 'T032'},
-  'src/features/prayer-times/NextPrayerHero.tsx|text': {count: 4, task: 'T032'},
-  'src/screens/HomeScreen.tsx|lucide': {count: 1, task: 'T033'},
-  'src/screens/HomeScreen.tsx|prop': {count: 2, task: 'T032'},
-  'src/screens/HomeScreen.tsx|text': {count: 3, task: 'T032'},
-  'src/screens/QiblaScreen.tsx|lucide': {count: 1, task: 'T033'},
-  'src/screens/SettingsScreen.tsx|lucide': {count: 1, task: 'T033'},
-  'src/screens/SettingsScreen.tsx|pressable': {count: 1, task: 'T046'},
-  'src/screens/SettingsScreen.tsx|prop': {count: 8, task: 'T032'},
-  'src/screens/SettingsScreen.tsx|text': {count: 4, task: 'T032'},
-  'src/ui/EmptyState.tsx|lucide': {count: 1, task: 'T033'},
-};
+const ALLOWED: Record<string, {count: number; task: string}> = {};
 
 const RULES: Rule[] = ['lucide', 'text', 'prop', 'pressable'];
 

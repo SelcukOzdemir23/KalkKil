@@ -180,7 +180,7 @@ version from the build, landscape qibla, distinct onboarding rows.
   2. Rebase `003-design-direction` on `main`.
   3. Run `npm ci && npm run typecheck && npm test` green.
   4. Re-read 002's screens: `DistrictCandidates`, the travel banner and the qibla hints.
-- [ ] T031 [US2] (B) Add `locationLabel` (data-model.md LocationLabel) to `src/i18n/tr.ts` with
+- [X] T031 [US2] (B) Add `locationLabel` (data-model.md LocationLabel) to `src/i18n/tr.ts` with
   `__tests__/i18n/location-label.test.ts` covering:
   - the İstanbul centre → "İstanbul"
   - Kadıköy → "Kadıköy, İstanbul"
@@ -188,7 +188,7 @@ version from the build, landscape qibla, distinct onboarding rows.
 
   Use it in `src/services/storage.ts` `getLocationLabel`, in `src/screens/SettingsScreen.tsx`
   alerts and in `src/features/onboarding/OnboardingScreen.tsx` (FR-007).
-- [ ] T032 [US2] (B) Move every user-facing literal in the files below into `src/i18n/tr.ts`
+- [X] T032 [US2] (B) Move every user-facing literal in the files below into `src/i18n/tr.ts`
   (FR-006):
   - `App.tsx` (tab labels)
   - `src/screens/HomeScreen.tsx`, `src/screens/QiblaScreen.tsx`,
@@ -201,7 +201,7 @@ version from the build, landscape qibla, distinct onboarding rows.
   - `src/services/notifications.ts` (test notification text)
 
   Remove those entries from the T025 allowlist.
-- [ ] T033 [US2] (B) Replace lucide in the screens with `Glyph` and remove the matching
+- [X] T033 [US2] (B) Replace lucide in the screens with `Glyph` and remove the matching
   allowlist entries:
   - `src/ui/EmptyState.tsx`: `location` (a glyph prop instead of a node)
   - `src/screens/QiblaScreen.tsx`: `qibla`
@@ -213,19 +213,19 @@ version from the build, landscape qibla, distinct onboarding rows.
   the `icon` prop from `src/components/AlertModal.tsx` and from its callers, including the
   `alertState.icon` in `src/screens/HomeScreen.tsx`.
   Then `npm uninstall lucide-react-native`.
-- [ ] T034 [US2] (B) Show the version from `getAppVersion()` in
+- [X] T034 [US2] (B) Show the version from `getAppVersion()` in
   `src/screens/SettingsScreen.tsx` (FR-008).
-- [ ] T035 [US2] (B) Lay out `src/screens/QiblaScreen.tsx` with `useWindowDimensions`. In
+- [X] T035 [US2] (B) Lay out `src/screens/QiblaScreen.tsx` with `useWindowDimensions`. In
   landscape the dial sits on the left and the reading and hints on the right; the dial size is
   `min(width, height)` minus insets. Wrap the screen in a ScrollView (FR-009).
-- [ ] T036 [US2] (B) Style the onboarding time rows in
+- [X] T036 [US2] (B) Style the onboarding time rows in
   `src/features/onboarding/OnboardingScreen.tsx` like the Home rows:
   - past: muted
   - next: accent and headline
   - later: ink
 
   Use the same state helper Home uses.
-- [ ] T037 [US2] (B) Confirm the T025 allowlist is empty and `ui-rules.test.ts` passes. Walk
+- [X] T037 [US2] (B) Confirm the T025 allowlist is empty and `ui-rules.test.ts` passes. Walk
   through quickstart.md "Screens (US2)" in light, dark and landscape. While a screen is open,
   cross Güneş or Akşam using the emulator clock and check that the theme switches without a
   wrong-colour flash. Fill in
@@ -258,27 +258,27 @@ version from the build, landscape qibla, distinct onboarding rows.
 
 ### Phase B part (after T030)
 
-- [ ] T044 [US3] (B) Add `A11Y_MESSAGES` (data-model.md A11yText: prayerRow, countdown,
+- [X] T044 [US3] (B) Add `A11Y_MESSAGES` (data-model.md A11yText: prayerRow, countdown,
   qiblaReading, tab) to `src/i18n/tr.ts`, with `__tests__/i18n/a11y.test.ts`. The tests check
   that hours and minutes are read as words ("1 saat 12 dakika") and that `turn` is omitted when
   aligned.
-- [ ] T045 [US3] (B) Apply labels and accessible groups (FR-011):
+- [X] T045 [US3] (B) Apply labels and accessible groups (FR-011):
   - `src/features/prayer-times/DayTimeline.tsx` and `NextPrayerHero.tsx`: time rows; the
     countdown label updates once a minute
   - `src/screens/QiblaScreen.tsx`: the reading
   - `App.tsx`: the tab bar
-- [ ] T046 [US3] (B) Move every remaining `Pressable` to `src/ui/Touchable.tsx` and remove the
+- [X] T046 [US3] (B) Move every remaining `Pressable` to `src/ui/Touchable.tsx` and remove the
   last allowlist entries:
   - `App.tsx` (tab bar)
   - `src/screens/SettingsScreen.tsx` (rows)
   - `src/features/onboarding/OnboardingScreen.tsx`
   - `src/features/location/DistrictCandidates.tsx`
   - `src/components/AlertModal.tsx`
-- [ ] T047 [US3] (B) Set the compass needle directly in `src/screens/QiblaScreen.tsx`, with no
+- [X] T047 [US3] (B) Set the compass needle directly in `src/screens/QiblaScreen.tsx`, with no
   spring or timing animation (FR-012).
-- [ ] T048 [US3] (B) Fix any clipping at 200% font scale on 360 dp. Use `minHeight` instead of
+- [X] T048 [US3] (B) Fix any clipping at 200% font scale on 360 dp. Use `minHeight` instead of
   `height`, wrap rows, and use ScrollView on Home, Settings and Onboarding (FR-009, SC-004).
-- [ ] T049 [US3] (B) Run quickstart.md "Accessibility (US3)": screenshots at 200%,
+- [X] T049 [US3] (B) Run quickstart.md "Accessibility (US3)": screenshots at 200%,
   `check-touch-targets` on every screen with an empty report, and reduced motion. Fill in
   `checklists/device-validation.md`. SC-006 (TalkBack) and SC-007 (5 people) are left for the
   owner on a phone.

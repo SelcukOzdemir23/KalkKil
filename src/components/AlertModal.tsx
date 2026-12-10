@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {Modal, View, Animated} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
+import {COMMON} from '../i18n/tr';
 import {Text} from '../ui/Text';
 import {Glyph, type GlyphName} from '../ui/Glyph';
 import {Touchable} from '../ui/Touchable';
@@ -21,11 +22,6 @@ interface AlertModalProps {
   title: string;
   message: string;
   kind?: AlertKind;
-  /**
-   * Geçiş dönemi: eski çağıranlar kendi ikonunu veriyor. 003'ün B aşamasında
-   * (T033) kaldırılır; yeni kod `kind` kullanır.
-   */
-  icon?: React.ReactNode;
   buttonText?: string;
   onClose: () => void;
 }
@@ -35,8 +31,7 @@ export function AlertModal({
   title,
   message,
   kind = 'info',
-  icon,
-  buttonText = 'Tamam',
+  buttonText = COMMON.ok,
   onClose,
 }: AlertModalProps) {
   const {palette, radius, spacing, motion} = useTheme();
@@ -96,7 +91,7 @@ export function AlertModal({
                 justifyContent: 'center',
                 marginBottom: spacing.lg,
               }}>
-              {icon ?? <Glyph name={KIND_GLYPH[kind]} tone="accent" />}
+              <Glyph name={KIND_GLYPH[kind]} tone="accent" />
             </View>
 
             <Text

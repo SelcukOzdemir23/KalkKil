@@ -1,14 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {
-  View,
-  TextInput,
-  Pressable,
-  ScrollView,
-  Switch,
-  ActivityIndicator,
-} from 'react-native';
+import {View, TextInput, ScrollView, Switch, ActivityIndicator} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {Navigation} from 'lucide-react-native';
 import {District, searchDistricts} from '../../data/districts';
 import {
   buildEntries,
@@ -17,9 +9,13 @@ import {
 } from '../../domain/prayer';
 import {DistrictSuggestion} from '../../domain/district-locate';
 import {
+  COMMON,
   DISTRICT_MESSAGES,
   ONBOARDING_MESSAGES,
+  ONBOARDING_TEXT as T,
   PRAYER_LABELS,
+  displayName,
+  locationLabel,
 } from '../../i18n/tr';
 import {detectDistrict} from '../../services/location';
 import {requestNotificationPermission} from '../../services/notifications';
@@ -31,7 +27,11 @@ import {
 import {useTheme} from '../../theme/ThemeProvider';
 import {Button} from '../../ui/Button';
 import {Divider} from '../../ui/Divider';
+import {Glyph} from '../../ui/Glyph';
 import {Text} from '../../ui/Text';
+import {Touchable} from '../../ui/Touchable';
+import {touchTarget} from '../../theme/tokens';
+import {ROW_TONE, rowLabel, rowState} from '../prayer-times/rowState';
 import {CalculatedNote, DistrictCandidates} from '../location/DistrictCandidates';
 
 interface OnboardingScreenProps {
@@ -109,7 +109,7 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
         choose(result.suggestion.district);
       } else {
         setPhase('browsing');
-        setNote('Konum bulunamadı — ilçenizi arayarak seçin.');
+        setNote(T.notFound);
       }
     });
 
@@ -135,222 +135,247 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
     onFinish();
   };
 
+  const searching = phase === 'browsing';
+
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: palette.background,
-        paddingTop: insets.top + spacing.xxl,
-        paddingBottom: insets.bottom + spacing.lg,
-        paddingHorizontal: 26,
-      }}>
-      <Text variant="label" tone="accent">
-        KalkKıl
-      </Text>
-      <Text variant="title" style={{marginTop: spacing.md, maxWidth: 320}}>
-        Nerede namaz kılıyorsunuz?
-      </Text>
-      <Text variant="caption" tone="muted" style={{marginTop: spacing.sm}}>
-        {ONBOARDING_MESSAGES.intro}
-      </Text>
-
-      <Divider style={{marginTop: spacing.xl}} />
-
-      {/* Konum bloğu — liste açılınca üstten akar, kalan boşluk alta düşer. */}
-      <View
-        style={{
-          flex: phase === 'browsing' ? 1 : 0,
-          marginTop: spacing.lg,
+    <View style={{flex: 1, backgroundColor: palette.background}}>
+      <ScrollView
+        style={{flex: 1}}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: insets.top + spacing.xxl,
+          paddingBottom: spacing.lg,
+          paddingHorizontal: 26,
         }}>
-        {phase === 'detecting' && (
-          <View>
-            <View
-              style={{flexDirection: 'row', alignItems: 'center', gap: spacing.sm}}>
-              <ActivityIndicator size="small" color={palette.accent} />
-              <Text variant="body" tone="muted">
-                Konumunuz bulunuyor…
-              </Text>
-            </View>
-            {/* GPS'i beklemek zorunlu değil: kullanıcı hemen kendisi seçebilir. */}
-            <Pressable
-              onPress={() => {
-                userChose.current = true;
-                setPhase('browsing');
-              }}
-              style={({pressed}) => ({
-                opacity: pressed ? 0.6 : 1,
-                marginTop: spacing.md,
-              })}>
-              <Text variant="label" tone="accent">
-                İlçeyi kendim seçeceğim
-              </Text>
-            </Pressable>
-          </View>
-        )}
+        <Text variant="label" tone="accent">
+          {T.brand}
+        </Text>
+        <Text
+          variant="title"
+          accessibilityRole="header"
+          style={{marginTop: spacing.md, maxWidth: 320}}>
+          {T.question}
+        </Text>
+        <Text variant="caption" tone="muted" style={{marginTop: spacing.sm}}>
+          {ONBOARDING_MESSAGES.intro}
+        </Text>
 
-        {phase === 'ready' && selected && (
-          <View>
-            {/* Tek satır dilbilgisi: ad solda, eylem sağda. */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-              }}>
-              <Text variant="headline">{selected.name}</Text>
-              <Pressable
-                onPress={() => setPhase('browsing')}
-                style={({pressed}) => ({opacity: pressed ? 0.6 : 1})}>
-                <Text variant="label" tone="accent">
-                  Değiştir
+        <Divider style={{marginTop: spacing.xl}} />
+
+        <View style={{marginTop: spacing.lg}}>
+          {phase === 'detecting' && (
+            <View>
+              <View
+                accessible
+                accessibilityLiveRegion="polite"
+                style={{flexDirection: 'row', alignItems: 'center', gap: spacing.sm}}>
+                <ActivityIndicator size="small" color={palette.accent} />
+                <Text variant="body" tone="muted">
+                  {T.detecting}
                 </Text>
-              </Pressable>
-            </View>
-            <Text variant="caption" tone="muted" style={{marginTop: 2}}>
-              {selected.name !== selected.province
-                ? selected.province
-                : DISTRICT_MESSAGES.provinceCentre}
-            </Text>
-            <CalculatedNote district={selected} />
-            <DistrictCandidates
-              suggestion={suggestion}
-              selected={selected}
-              onChoose={choose}
-            />
-          </View>
-        )}
-
-        {/* Günün tamamı — seçim doğruysa vakitler de doğru. İlk ekranda
-            boşluk yerine ürünün kendisi duruyor. */}
-        {phase === 'ready' && entries && (
-          <View style={{marginTop: spacing.lg}}>
-            <Divider />
-            {entries.map(entry => {
-              const passed = entry.isPassed;
-              const isNext = entry.key === nextPrayer?.key;
-              return (
-                <View key={entry.key}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'baseline',
-                      justifyContent: 'space-between',
-                    }}>
-                    <Text
-                      variant="body"
-                      tone={isNext ? 'accent' : passed ? 'subtle' : 'primary'}>
-                      {PRAYER_LABELS[entry.key]}
-                    </Text>
-                    <Text
-                      variant="time"
-                      tone={isNext ? 'accent' : passed ? 'subtle' : 'primary'}>
-                      {formatClock(entry.time)}
-                    </Text>
-                  </View>
-                  <Divider style={{marginTop: 8, marginBottom: 8}} />
-                </View>
-              );
-            })}
-
-            <Text variant="label" tone="muted" style={{marginTop: spacing.lg}}>
-              Reklamsız · Konum cihazınızda kalır
-            </Text>
-          </View>
-        )}
-
-        {phase === 'browsing' && (
-          <View style={{flex: 1}}>
-            {note && (
-              <Text
-                variant="caption"
-                tone="muted"
-                style={{marginBottom: spacing.sm}}>
-                {note}
-              </Text>
-            )}
-            <View
-              style={{flexDirection: 'row', alignItems: 'center', gap: spacing.sm}}>
-              <Navigation size={14} color={palette.accent} />
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="İlçe ara (ör. Kadıköy)"
-                placeholderTextColor={palette.inkSubtle}
-                autoCorrect={false}
-                autoFocus
-                style={{
-                  flex: 1,
-                  paddingVertical: spacing.sm,
-                  borderBottomWidth: 1,
-                  borderBottomColor: palette.hairlineStrong,
-                  color: palette.ink,
-                  fontSize: 16,
+              </View>
+              {/* GPS'i beklemek zorunlu değil: kullanıcı hemen kendisi seçebilir. */}
+              <Touchable
+                accessibilityRole="button"
+                accessibilityLabel={T.chooseMyself}
+                onPress={() => {
+                  userChose.current = true;
+                  setPhase('browsing');
                 }}
+                style={{marginTop: spacing.sm, alignSelf: 'flex-start'}}
+                contentStyle={({pressed}) => ({opacity: pressed ? 0.6 : 1})}>
+                <Text variant="label" tone="accent">
+                  {T.chooseMyself}
+                </Text>
+              </Touchable>
+            </View>
+          )}
+
+          {phase === 'ready' && selected && (
+            <View>
+              {/* Tek satır dilbilgisi: ad solda, eylem sağda. */}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: spacing.sm,
+                }}>
+                <Text variant="headline" style={{flexShrink: 1}}>
+                  {displayName(selected.name)}
+                </Text>
+                <Touchable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${T.change}: ${locationLabel(selected)}`}
+                  onPress={() => setPhase('browsing')}
+                  contentStyle={({pressed}) => ({opacity: pressed ? 0.6 : 1})}>
+                  <Text variant="label" tone="accent">
+                    {T.change}
+                  </Text>
+                </Touchable>
+              </View>
+              <Text variant="caption" tone="muted" style={{marginTop: 2}}>
+                {selected.name !== selected.province
+                  ? displayName(selected.province)
+                  : DISTRICT_MESSAGES.provinceCentre}
+              </Text>
+              <CalculatedNote district={selected} />
+              <DistrictCandidates
+                suggestion={suggestion}
+                selected={selected}
+                onChoose={choose}
               />
             </View>
-            <ScrollView
-              style={{marginTop: spacing.md}}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}>
-              {results.map(district => (
-                <View key={`${district.province}-${district.name}`}>
-                  <Pressable
-                    onPress={() => {
-                      // Elle seçimde konum önerisinin adayları artık geçersiz.
-                      setSuggestion(null);
-                      choose(district);
-                    }}
-                    style={({pressed}) => ({
-                      paddingVertical: spacing.md,
-                      opacity: pressed ? 0.6 : 1,
-                    })}>
-                    <Text variant="body">{district.name}</Text>
-                    {district.name !== district.province && (
-                      <Text variant="caption" tone="muted">
-                        {district.province}
+          )}
+
+          {/* Günün tamamı — seçim doğruysa vakitler de doğru. İlk ekranda
+              boşluk yerine ürünün kendisi duruyor. Ana ekranla aynı satır kuralı. */}
+          {phase === 'ready' && entries && (
+            <View style={{marginTop: spacing.lg}}>
+              <Divider />
+              {entries.map(entry => {
+                const state = rowState(entry, nextPrayer?.key);
+                const tone = ROW_TONE[state];
+                return (
+                  <View key={entry.key}>
+                    <View
+                      accessible
+                      accessibilityLabel={rowLabel(entry, state)}
+                      style={{
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        minHeight: 32,
+                      }}>
+                      <Text variant={state === 'next' ? 'headline' : 'body'} tone={tone.name}>
+                        {PRAYER_LABELS[entry.key]}
                       </Text>
-                    )}
-                  </Pressable>
-                  <Divider />
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-        )}
-      </View>
+                      <Text variant="time" tone={tone.time}>
+                        {formatClock(entry.time)}
+                      </Text>
+                    </View>
+                    <Divider style={{marginTop: 8, marginBottom: 8}} />
+                  </View>
+                );
+              })}
 
-      {/* Seçim hazırken kalan boşluk buraya düşer; eylemler alta yapışır. */}
-      <View style={{flex: phase === 'browsing' ? 0 : 1}} />
+              <Text variant="label" tone="muted" style={{marginTop: spacing.lg}}>
+                {COMMON.footer}
+              </Text>
+            </View>
+          )}
 
-      {/* Bildirim — ayrı adım değil, tek satır */}
+          {searching && (
+            <View>
+              {note && (
+                <Text
+                  variant="caption"
+                  tone="muted"
+                  accessibilityLiveRegion="polite"
+                  style={{marginBottom: spacing.sm}}>
+                  {note}
+                </Text>
+              )}
+              <View
+                style={{flexDirection: 'row', alignItems: 'center', gap: spacing.sm}}>
+                <Glyph name="locate" tone="accent" size={16} />
+                <TextInput
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder={T.searchPlaceholder}
+                  accessibilityLabel={T.searchPlaceholder}
+                  placeholderTextColor={palette.inkSubtle}
+                  autoCorrect={false}
+                  autoFocus
+                  style={{
+                    flex: 1,
+                    minHeight: touchTarget,
+                    paddingVertical: spacing.sm,
+                    borderBottomWidth: 1,
+                    borderBottomColor: palette.hairlineStrong,
+                    color: palette.ink,
+                    fontSize: 16,
+                  }}
+                />
+              </View>
+              <View style={{marginTop: spacing.md}}>
+                {results.map(district => (
+                  <View key={`${district.province}-${district.name}`}>
+                    <Touchable
+                      accessibilityRole="button"
+                      accessibilityLabel={locationLabel(district)}
+                      onPress={() => {
+                        // Elle seçimde konum önerisinin adayları artık geçersiz.
+                        setSuggestion(null);
+                        choose(district);
+                      }}
+                      contentStyle={({pressed}) => ({
+                        paddingVertical: spacing.sm,
+                        opacity: pressed ? 0.6 : 1,
+                      })}>
+                      <Text variant="body">{displayName(district.name)}</Text>
+                      {district.name !== district.province && (
+                        <Text variant="caption" tone="muted">
+                          {displayName(district.province)}
+                        </Text>
+                      )}
+                    </Touchable>
+                    <Divider />
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      {/* Eylemler kaydırılmaz, ekranın altında sabit. Bildirim ayrı adım değil, tek satır. */}
       <View
         style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.md,
-          paddingVertical: spacing.md,
+          paddingHorizontal: 26,
+          paddingBottom: insets.bottom + spacing.lg,
+          borderTopWidth: searching ? 0 : 1,
+          borderTopColor: palette.hairline,
         }}>
-        <View style={{flex: 1}}>
-          <Text variant="body">Vakitten önce bildir</Text>
-          <Text variant="caption" tone="muted" style={{marginTop: 2}}>
-            İstediğiniz zaman kapatabilirsiniz
-          </Text>
-        </View>
-        <Switch
-          value={notifications}
-          onValueChange={setNotifications}
-          trackColor={{false: palette.hairline, true: palette.accentSoft}}
-          thumbColor={notifications ? palette.accent : palette.inkSubtle}
+        <Touchable
+          accessibilityRole="switch"
+          accessibilityLabel={T.notify}
+          accessibilityHint={T.notifyHint}
+          accessibilityState={{checked: notifications}}
+          onPress={() => setNotifications(v => !v)}
+          contentStyle={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
+            paddingVertical: spacing.sm,
+          }}>
+          <View style={{flex: 1}}>
+            <Text variant="body">{T.notify}</Text>
+            <Text variant="caption" tone="muted" style={{marginTop: 2}}>
+              {T.notifyHint}
+            </Text>
+          </View>
+          <Switch
+            value={notifications}
+            onValueChange={setNotifications}
+            importantForAccessibility="no"
+            trackColor={{false: palette.hairline, true: palette.accentSoft}}
+            thumbColor={notifications ? palette.accent : palette.inkSubtle}
+          />
+        </Touchable>
+
+        <Button
+          label={T.start}
+          onPress={start}
+          busy={starting}
+          disabled={!selected || phase === 'detecting'}
+          style={{marginTop: spacing.sm}}
         />
       </View>
-
-      <Button
-        label="Başla"
-        onPress={start}
-        busy={starting}
-        disabled={!selected || phase === 'detecting'}
-        style={{marginTop: spacing.md}}
-      />
     </View>
   );
 }

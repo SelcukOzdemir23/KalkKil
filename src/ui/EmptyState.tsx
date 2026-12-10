@@ -1,15 +1,17 @@
 import React from 'react';
-import {View, Pressable} from 'react-native';
-import {MapPin} from 'lucide-react-native';
+import {ScrollView, View} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
+import {touchTarget} from '../theme/tokens';
+import {Glyph, type GlyphName} from './Glyph';
 import {Text} from './Text';
+import {Touchable} from './Touchable';
 
 interface EmptyStateProps {
   title: string;
   body: string;
   actionLabel?: string;
   onAction?: () => void;
-  icon?: React.ReactNode;
+  glyph?: GlyphName;
 }
 
 /**
@@ -22,33 +24,36 @@ export function EmptyState({
   body,
   actionLabel,
   onAction,
-  icon,
+  glyph = 'location',
 }: EmptyStateProps) {
-  const {palette, spacing} = useTheme();
+  const {palette, spacing, radius} = useTheme();
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: palette.background,
+    <ScrollView
+      style={{flex: 1, backgroundColor: palette.background}}
+      contentContainerStyle={{
+        flexGrow: 1,
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: spacing.xxxl,
+        paddingVertical: spacing.xxl,
       }}>
       <View
         style={{
           width: 64,
           height: 64,
-          borderRadius: 32,
+          borderRadius: radius.md,
+          borderWidth: 1,
+          borderColor: palette.hairline,
           backgroundColor: palette.accentSoft,
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: spacing.xl,
         }}>
-        {icon ?? <MapPin size={24} color={palette.accent} />}
+        <Glyph name={glyph} tone="accent" />
       </View>
 
-      <Text variant="title" style={{textAlign: 'center'}}>
+      <Text variant="title" accessibilityRole="header" style={{textAlign: 'center'}}>
         {title}
       </Text>
 
@@ -60,13 +65,16 @@ export function EmptyState({
       </Text>
 
       {actionLabel && onAction && (
-        <Pressable
+        <Touchable
           onPress={onAction}
-          style={({pressed}) => ({
-            marginTop: spacing.xl,
-            paddingVertical: spacing.md,
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+          style={{marginTop: spacing.xl}}
+          contentStyle={({pressed}) => ({
+            minHeight: touchTarget,
+            justifyContent: 'center',
             paddingHorizontal: spacing.xl,
-            borderRadius: 12,
+            borderRadius: radius.md,
             borderWidth: 1,
             borderColor: palette.hairlineStrong,
             backgroundColor: pressed ? palette.accentSoft : 'transparent',
@@ -74,8 +82,8 @@ export function EmptyState({
           <Text variant="label" tone="accent">
             {actionLabel}
           </Text>
-        </Pressable>
+        </Touchable>
       )}
-    </View>
+    </ScrollView>
   );
 }

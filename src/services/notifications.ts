@@ -12,7 +12,7 @@ import {
   PrayerKey,
   planPrayerNotifications,
 } from '../domain/prayer';
-import {PRAYER_LABELS} from '../i18n/tr';
+import {NOTIFICATION_MESSAGES, PRAYER_LABELS} from '../i18n/tr';
 import {formatTime} from '../utils/format';
 import {getNotificationTiming, getPrayerNotificationEnabled} from './storage';
 import {getUpcomingDays} from './upcoming-days';
@@ -33,7 +33,7 @@ export async function setupNotificationChannel(): Promise<void> {
   if (Platform.OS === 'android') {
     await notifee.createChannel({
       id: CHANNEL_ID,
-      name: 'KalkKıl Vakitleri',
+      name: NOTIFICATION_MESSAGES.channel,
       importance: AndroidImportance.HIGH,
       vibration: true,
       sound: 'default',
@@ -77,8 +77,8 @@ export async function schedulePrayerNotifications(
   for (const item of planned) {
     const label = PRAYER_LABELS[item.key];
     const title = isExactTime
-      ? `${label} vakti girdi`
-      : `${label} vaktine ${timingMinutes} dk kaldı`;
+      ? NOTIFICATION_MESSAGES.started(label)
+      : NOTIFICATION_MESSAGES.before(label, timingMinutes);
     const body = isExactTime
       ? `${label} — ${formatTime(item.prayerTime)}`
       : `${label} — ${formatTime(item.prayerTime)} · ${timingMinutes} dk sonra`;
@@ -114,8 +114,8 @@ export async function schedulePrayerNotifications(
 export async function sendTestNotification(): Promise<void> {
   await setupNotificationChannel();
   await notifee.displayNotification({
-    title: 'KalkKıl Test',
-    body: 'Bildirimler sorunsuz çalışıyor!',
+    title: NOTIFICATION_MESSAGES.testTitle,
+    body: NOTIFICATION_MESSAGES.testBody,
     android: {
       channelId: CHANNEL_ID,
       smallIcon: SMALL_ICON,

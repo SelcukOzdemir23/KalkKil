@@ -40,7 +40,9 @@ Ayrıntı: [docs/DECISIONS.md](docs/DECISIONS.md) · [`tools/build-districts.mjs
 Diyanet 208 ilçe için (ör. Kadıköy, Üsküdar, Çankaya) ayrı vakit yayımlamıyor; Diyanet
 uygulaması bu ilçelerde il merkezinin vaktini gösterir. KalkKıl bu ilçelerin vaktini
 ilçenin kendi konumundan hesaplar ve ekranda bunu not olarak yazar; Diyanet
-uygulamasından 1–2 dk farklı olabilir. Ölçüm: [docs/data/boundaries-report.md](docs/data/boundaries-report.md).
+uygulamasından 1–2 dk farklı olabilir. Bu 208 kaydın 73'ü yayımlanan bir ilçenin
+ikinci yazımıdır (ör. il "MERKEZ" kayıtları) ve yayımlanan koordinatı kullanır; gerçekten
+hesaplanan 135 ilçedir. Ölçüm: [docs/data/boundaries-report.md](docs/data/boundaries-report.md).
 
 ## İnternet izni yok
 

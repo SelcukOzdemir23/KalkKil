@@ -19,7 +19,9 @@ kıble doğruluğu (specs/002-location-qibla-accuracy).
   konum almaz, ilçeyi kendisi değiştirmez.
 - **Hesaplanan ilçeler.** Diyanet'in ayrı vakit yayımlamadığı 208 ilçede vakitler
   il merkezinden değil ilçenin kendi konumundan hesaplanır; ekranda not olarak yazar.
-  Kayıtlı seçimler ilk açılışta yeni koordinata taşınır.
+  Kayıtlı seçimler ilk açılışta yeni koordinata taşınır. Bunların 73'ü yayımlanan
+  bir ilçenin ikinci yazımı (ör. il "MERKEZ" kayıtları); bunlar Diyanet'in
+  koordinatını alır, gerçekten hesaplanan ilçe 135.
 - Ayarlar › Hakkında: "Harita verisi: © OpenStreetMap katkıcıları".
 
 

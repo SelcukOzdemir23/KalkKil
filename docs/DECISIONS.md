@@ -257,7 +257,22 @@ merkezinin koordinatını paylaştığı için hiç önerilemiyordu: Üsküdar'd
   `ref(ilçe) = ref(il) + (merkez(ilçe) − merkez(il))`. Böylece Diyanet'in
   referans noktalarındaki kayma (≈0.24° güney) korunur, fark yalnızca gerçek
   coğrafyadan gelir.
+- OSM adları Diyanet yazımına `matchKey` (katlama, "(A)" gibi ekleri ve boşlukları
+  atma) ve elle doğrulanmış küçük bir takma ad tablosuyla eşlenir; tahmin yok.
+
+**Bulgu: kopya kayıtlar (2026-12-10).** 208 "hesaplanan" kaydın 73'ü aslında
+Diyanet'in yayımladığı bir ilçenin ikinci yazımı: büyükşehir olmayan 51 ilin
+"MERKEZ" kaydı (il adıyla yayımlanan kaydın kopyası), "YENİPAZAR" / "YENİPAZAR (A)",
+"BÜYÜKORHAN" / "BÜYÜK ORHAN", "DOĞUBAYAZIT" / "DOĞUBEYAZIT" gibi. Bunlar artık
+yayımlanan kaydın çözülmüş koordinatını alır, yani Diyanet ile aynı dakikayı
+gösterir; sınır yayımlanan kayda verilir. Gerçekten hesaplanan ilçe 135.
+Liste: raporun "Aynı ilçenin yaklaşık kopyaları" bölümü. Açık iş (sürüm öncesi
+hata turu): bu kopyalar ilçe listesinde ikinci kez görünüyor ve "Diyanet
+yayımlamıyor" notunu gösteriyor.
 
 **Ölçüm.** Yöntem, yayımlanan ilçelerin koordinatını kendi ilinden tahmin edip
 çözülmüş koordinatla karşılaştırarak sınandı: sonuç ve dağılım
 [docs/data/boundaries-report.md](data/boundaries-report.md).
+Release APK: 49 797 541 → 50 522 473 bayt (+0,69 MB; JS bundle 2,79 → 3,77 MB),
+sınır 2 MB. Öneri süresi (emülatör, soğuk açılış, 10 ölçüm): medyan 116,5 ms, bunun
+~25 ms'i ilçe bulma (`specs/002-location-qibla-accuracy/checklists/device-validation.md` satır 10).

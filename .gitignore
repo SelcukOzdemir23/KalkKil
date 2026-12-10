@@ -58,3 +58,6 @@ android/app/src/main/assets/index.android.bundle
 
 # React Native bundler output copied into res/ by a manual bundle step
 android/app/src/main/res/drawable-*/node_modules_*
+
+# tools/release.sh çıktısı
+dist/

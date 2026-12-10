@@ -1,0 +1,441 @@
+---
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/SelcukOzdemir23/KalkKil';
+const version = '1.5.0';
+const download = `${repo}/releases/latest`;
+
+// Örnek gün: Kadıköy, 10 Aralık. Şerit bu altı vakitle çizilir.
+const day = [
+  {name: 'İmsak', time: '06:38'},
+  {name: 'Güneş', time: '08:10'},
+  {name: 'Öğle', time: '13:02'},
+  {name: 'İkindi', time: '15:22'},
+  {name: 'Akşam', time: '17:43'},
+  {name: 'Yatsı', time: '19:09'},
+];
+
+const promises = [
+  {
+    title: 'Diyanet ile aynı dakika',
+    body: 'Vakitler telefonda Diyanet yöntemiyle hesaplanır. Diyanet’in yayımladığı 868 ilçede sapma 0–1 dakika; yayımlamadığı 135 ilçede ilçenin kendi konumundan.',
+  },
+  {
+    title: 'İnternet izni yok',
+    body: 'Uygulama internete hiç bağlanmaz; Android izinlerinde INTERNET yok. Konumunuz yalnızca hangi ilçede olduğunuzu bulmak için, cihazın içinde kullanılır.',
+  },
+  {
+    title: 'Reklamsız, açık kaynak',
+    body: 'Reklam, analitik, hesap, Google servisi yok. Kodun tamamı MIT lisansıyla açık; her satırı okuyabilir, kendiniz derleyebilirsiniz.',
+  },
+];
+
+const features = [
+  {
+    shot: 'home-light',
+    alt: 'Ana ekran: sıradaki vakit, geri sayım ve gün ışığı şeridi',
+    title: 'Gün bir bakışta',
+    body: 'Sıradaki vakit ve kalan süre büyük; altında günün altı vakti. Soldaki ince şerit gökyüzünü gösterir: gece, şafak, gündüz, akşam. Halka şu an nerede olduğunuzu.',
+  },
+  {
+    shot: 'qibla-light',
+    alt: 'Kıble ekranı: pusula ve 151 derece',
+    title: 'Kıble, gerçek kuzeye göre',
+    body: 'Telefon eğik dursa da doğru yönü gösterir; manyetik sapma hesaba katılır. Pusula şaşırdığında bunu açıkça söyler, yön uydurmaz.',
+  },
+  {
+    shot: 'onboarding',
+    alt: 'İlk açılış: ilçe seçimi ve bugünün vakitleri',
+    title: '1003 ilçe, sınırıyla',
+    body: 'GPS yalnızca önerir; hangi ilçenin içinde olduğunuz cihazdaki ilçe sınırlarıyla bulunur. Sınıra yakınsanız emin olmadığını söyler ve seçenek sunar. “kadikoy” yazmak da yeter.',
+  },
+  {
+    shot: 'settings-light',
+    alt: 'Ayarlar: bildirim zamanı ve hatırlatma kontrolü',
+    title: 'Hatırlatma gerçekten gelir',
+    body: 'Vaktinde ya da 5, 15, 30 dakika önce. “Hatırlatmalar hazır mı?” bildirimi engelleyebilecek her ayarı — pil tasarrufu, üretici kısıtları dahil — tek tek gösterir ve düzeltir.',
+  },
+];
+
+const extras = [
+  'Bildirim panelinde sıradaki vakit ve canlı geri sayım',
+  'Ana ekran widget’ı; arka planda servis çalıştırmaz',
+  'Kerahat vakitleri',
+  'Güneşe göre açık ve koyu tema',
+  'Namazdayım modu: vakit girince bildirimleri 15 dk susturur',
+  'Uçak modunda da çalışır',
+];
+
+const next = [
+  {title: 'Namaz takibi', body: 'Her vakti “kılındı” diye işaretleyin; kayıt yalnızca telefonda.'},
+  {title: 'Bildirim sesleri', body: 'Ezanın yanında kuş sesi gibi sakin seçenekler.'},
+  {title: 'Hicri takvim', body: 'Bugünün Hicri tarihi.'},
+  {title: 'F-Droid', body: 'Açık kaynak uygulama mağazasından kurulum.'},
+];
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KalkKıl — Reklamsız namaz vakitleri</title>
+    <meta
+      name="description"
+      content="Reklamsız, internetsiz, açık kaynak Android namaz vakti uygulaması. Diyanet ile aynı dakika."
+    />
+    <meta name="theme-color" content="#ECEFEA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0A1314" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="KalkKıl" />
+    <meta property="og:description" content="Reklamsız, internetsiz, açık kaynak namaz vakitleri." />
+    <meta property="og:image" content={`${base}shots/home-light.webp`} />
+    <link rel="icon" href={`${base}mark.svg`} type="image/svg+xml" />
+    <link rel="preload" href={`${base}fonts/Archivo-Bold.ttf`} as="font" type="font/ttf" crossorigin />
+    <style is:global>
+      @font-face { font-family: 'Archivo'; font-weight: 400; font-display: swap; src: url('/KalkKil/fonts/Archivo-Regular.ttf') format('truetype'); }
+      @font-face { font-family: 'Archivo'; font-weight: 500; font-display: swap; src: url('/KalkKil/fonts/Archivo-Medium.ttf') format('truetype'); }
+      @font-face { font-family: 'Archivo'; font-weight: 600; font-display: swap; src: url('/KalkKil/fonts/Archivo-SemiBold.ttf') format('truetype'); }
+      @font-face { font-family: 'Archivo'; font-weight: 700; font-display: swap; src: url('/KalkKil/fonts/Archivo-Bold.ttf') format('truetype'); }
+      @font-face { font-family: 'Plex Mono'; font-weight: 500; font-display: swap; src: url('/KalkKil/fonts/IBMPlexMono-Medium.ttf') format('truetype'); }
+
+      :root {
+        --ground: #ECEFEA;
+        --surface: #FFFFFF;
+        --ink: #0F1C1D;
+        --muted: rgba(15, 28, 29, 0.72);
+        --hair: rgba(15, 28, 29, 0.10);
+        --accent: #0B6E78;
+        --accent-soft: rgba(11, 110, 120, 0.12);
+        --on-accent: #ECEFEA;
+        --night: #2B3A55;
+        --twilight: #E8A066;
+        --day: #F2D27A;
+        --frame: #0F1C1D;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #0A1314;
+          --surface: #132022;
+          --ink: #E4EAE7;
+          --muted: rgba(228, 234, 231, 0.72);
+          --hair: rgba(228, 234, 231, 0.12);
+          --accent: #4FC3C8;
+          --accent-soft: rgba(79, 195, 200, 0.14);
+          --on-accent: #0A1314;
+          --night: #33476B;
+          --twilight: #D98A55;
+          --day: #C9A94F;
+          --frame: #26383A;
+          color-scheme: dark;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font: 400 17px/1.55 'Archivo', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      img { display: block; max-width: 100%; height: auto; }
+      .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+      .mono { font-family: 'Plex Mono', ui-monospace, monospace; font-weight: 500; }
+      h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.025em; }
+      p { margin: 0; }
+      .muted { color: var(--muted); }
+      .eyebrow { color: var(--accent); font-weight: 500; font-size: 15px; }
+
+      .btn {
+        display: inline-flex; align-items: center; gap: 10px;
+        min-height: 52px; padding: 0 24px; border-radius: 999px;
+        font-weight: 600; font-size: 16px; text-decoration: none;
+        transition: transform .15s ease, opacity .15s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+      .btn-primary { background: var(--accent); color: var(--on-accent); }
+      .btn-soft { background: var(--accent-soft); color: var(--accent); }
+
+      .card { background: var(--surface); border-radius: 20px; }
+
+      .phone {
+        border: 9px solid var(--frame);
+        border-radius: 38px;
+        overflow: hidden;
+        background: var(--frame);
+        box-shadow: 0 30px 60px -30px rgba(15, 28, 29, .35);
+      }
+      .phone img { border-radius: 29px; }
+    </style>
+  </head>
+  <body>
+    <header class="wrap top">
+      <a class="brand" href={base} aria-label="KalkKıl ana sayfa">
+        <img src={`${base}mark.svg`} width="36" height="36" alt="" />
+        <span>KalkKıl</span>
+      </a>
+      <nav>
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#gizlilik">Gizlilik</a>
+        <a href={repo}>GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="wrap hero">
+        <div class="hero-text">
+          <p class="eyebrow">Android için namaz vakitleri</p>
+          <h1>Vakit, reklamsız<br />ve cihazınızda.</h1>
+          <p class="lede muted">
+            KalkKıl vakitleri telefonunuzda hesaplar, internete hiç bağlanmaz.
+            Diyanet ile aynı dakika; reklam, hesap, takip yok.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href={download}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              APK indir
+            </a>
+            <a class="btn btn-soft" href={repo}>Kaynak kodu</a>
+          </div>
+          <p class="meta muted"><span class="mono">v{version}</span> · Android 7 ve üstü · MIT lisansı</p>
+        </div>
+        <div class="hero-phones" aria-hidden="true">
+          <div class="phone back"><img src={`${base}shots/home-dark.webp`} width="540" height="1200" alt="" /></div>
+          <div class="phone front"><img src={`${base}shots/home-light.webp`} width="540" height="1200" alt="" /></div>
+        </div>
+      </section>
+
+      <section class="wrap strip-section" aria-labelledby="strip-title">
+        <div class="card strip-card">
+          <div class="strip-head">
+            <h2 id="strip-title">Bir gün, altı vakit</h2>
+            <p class="muted">Örnek: Kadıköy, 10 Aralık</p>
+          </div>
+          <div class="strip" data-times={day.map(d => d.time).join(',')}>
+            <div class="band" aria-hidden="true">
+              <span class="now" hidden></span>
+            </div>
+            <ol class="ticks">
+              {day.map(d => (
+                <li>
+                  <span class="tick-name">{d.name}</span>
+                  <span class="mono tick-time">{d.time}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p class="strip-note muted">
+            Uygulamadaki şerit gibi: gece, şafak, gündüz, akşam. Halka bu sayfayı
+            açtığınız anı gösterir.
+          </p>
+        </div>
+      </section>
+
+      <section class="wrap promises" aria-label="Üç söz">
+        {promises.map((p, i) => (
+          <article class="card promise">
+            <span class="mono num">0{i + 1}</span>
+            <h3>{p.title}</h3>
+            <p class="muted">{p.body}</p>
+          </article>
+        ))}
+      </section>
+
+      <section id="ozellikler" class="wrap features">
+        <h2 class="section-title">Ne yapar</h2>
+        {features.map((f, i) => (
+          <article class={`feature ${i % 2 ? 'flip' : ''}`}>
+            <div class="phone feature-phone">
+              <img src={`${base}shots/${f.shot}.webp`} width="540" height="1200" alt={f.alt} loading="lazy" />
+            </div>
+            <div class="feature-text">
+              <h3>{f.title}</h3>
+              <p class="muted">{f.body}</p>
+            </div>
+          </article>
+        ))}
+        <ul class="extras">
+          {extras.map(e => <li class="card">{e}</li>)}
+        </ul>
+      </section>
+
+      <section id="gizlilik" class="wrap privacy">
+        <div class="card privacy-card">
+          <div>
+            <p class="eyebrow">Gizlilik</p>
+            <h2>Söz değil, kanıt.</h2>
+            <p class="muted">
+              Uygulama internete bağlanamaz, çünkü izni yok. İndirdiğiniz APK'da
+              bunu kendiniz doğrulayabilirsiniz; her sürümde aynı denetim otomatik
+              olarak da çalışır.
+            </p>
+          </div>
+          <pre class="mono code"><code><span class="muted">$</span> aapt dump permissions KalkKil-v{version}.apk | grep INTERNET
+<span class="muted"># çıktı yok</span></code></pre>
+        </div>
+      </section>
+
+      <section class="wrap next" aria-labelledby="next-title">
+        <h2 id="next-title" class="section-title">Sırada</h2>
+        <p class="muted next-lede">Bir sonraki sürüm için planlananlar. Hepsi yine cihazda, yine internetsiz.</p>
+        <div class="next-grid">
+          {next.map(n => (
+            <article class="next-item">
+              <h3>{n.title}</h3>
+              <p class="muted">{n.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="wrap final">
+        <h2>Kurmak bir dakika.</h2>
+        <p class="muted">APK'yı indirin, açın, ilçenizi seçin. Hesap yok, kayıt yok.</p>
+        <div class="cta center">
+          <a class="btn btn-primary" href={download}>APK indir</a>
+          <a class="btn btn-soft" href={`${repo}/blob/main/CHANGELOG.md`}>Değişiklikler</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot muted">
+      <p>KalkKıl · MIT lisansı · İlçe sınırları © OpenStreetMap katkıcıları (ODbL) · Yazı tipleri Archivo ve IBM Plex Mono (OFL)</p>
+      <p>Bu sayfa çerez, analitik veya dış kaynak kullanmaz.</p>
+    </footer>
+
+    <script is:inline>
+      // "Şimdi" halkası: yerel saate göre şeritte konumlanır. Ağ isteği yok.
+      (function () {
+        var strip = document.querySelector('.strip');
+        if (!strip) return;
+        var mins = strip.dataset.times.split(',').map(function (t) {
+          var p = t.split(':'); return +p[0] * 60 + +p[1];
+        });
+        var d = new Date();
+        var now = d.getHours() * 60 + d.getMinutes();
+        var n = mins.length, step = 100 / n, pos;
+        if (now <= mins[0]) pos = (step / 2) * (now / mins[0]);
+        else if (now >= mins[n - 1]) pos = 100 - (step / 2) * (1 - (now - mins[n - 1]) / (1440 - mins[n - 1]));
+        else {
+          for (var i = 0; i < n - 1; i++) {
+            if (now < mins[i + 1]) {
+              pos = step * (i + 0.5) + step * (now - mins[i]) / (mins[i + 1] - mins[i]);
+              break;
+            }
+          }
+        }
+        var ring = strip.querySelector('.now');
+        ring.style.left = pos + '%';
+        ring.hidden = false;
+      })();
+    </script>
+
+    <style>
+      .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; gap: 16px; }
+      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 19px; }
+      .brand img { border-radius: 10px; }
+      nav { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
+      nav a { text-decoration: none; color: var(--muted); }
+      nav a:hover { color: var(--ink); }
+
+      .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; padding: 48px 0 64px; }
+      .hero h1 { font-size: clamp(42px, 6.4vw, 76px); line-height: 1.02; margin-top: 14px; }
+      .lede { font-size: 19px; margin-top: 22px; max-width: 30em; }
+      .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+      .cta.center { justify-content: center; }
+      .meta { margin-top: 18px; font-size: 14px; }
+      .hero-phones { position: relative; height: 560px; }
+      .hero-phones .phone { position: absolute; width: 250px; }
+      .hero-phones .front { right: 18%; top: 0; z-index: 2; }
+      .hero-phones .back { right: 0; top: 60px; transform: rotate(5deg); opacity: .96; }
+
+      .strip-card { padding: 32px; }
+      .strip-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+      .strip-head h2 { font-size: 24px; }
+      .strip { margin-top: 28px; }
+      .band {
+        position: relative; height: 10px; border-radius: 99px;
+        background: linear-gradient(90deg,
+          var(--night) 0 8.33%,
+          var(--twilight) 8.33% 25%,
+          var(--day) 25% 66.66%,
+          var(--twilight) 66.66% 91.66%,
+          var(--night) 91.66% 100%);
+      }
+      .now {
+        position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+        border-radius: 50%; border: 4px solid var(--accent); background: var(--surface);
+      }
+      .ticks { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+      .ticks li { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; padding-top: 10px; }
+      .ticks li::before { content: ''; position: absolute; top: -6px; width: 2px; height: 10px; background: var(--hair); }
+      .tick-name { font-weight: 600; font-size: 16px; }
+      .tick-time { font-size: 15px; color: var(--muted); }
+      .strip-note { margin-top: 22px; font-size: 15px; }
+
+      .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+      .promise { padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+      .promise h3 { font-size: 21px; }
+      .promise p { font-size: 16px; }
+      .num { color: var(--accent); font-size: 14px; }
+
+      .section-title { font-size: clamp(30px, 4vw, 42px); }
+      .features { padding-top: 96px; }
+      .feature { display: grid; grid-template-columns: 300px 1fr; gap: 64px; align-items: center; margin-top: 56px; }
+      .feature.flip { grid-template-columns: 1fr 300px; }
+      .feature.flip .feature-phone { order: 2; }
+      .feature-phone { width: 300px; }
+      .feature-text { max-width: 32em; }
+      .feature-text h3 { font-size: clamp(26px, 3vw, 34px); }
+      .feature-text p { margin-top: 14px; font-size: 18px; }
+      .extras { list-style: none; padding: 0; margin: 72px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .extras li { padding: 18px 20px; font-weight: 500; font-size: 16px; }
+
+      .privacy { padding-top: 96px; }
+      .privacy-card { padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+      .privacy-card h2 { font-size: clamp(28px, 3.4vw, 38px); margin-top: 8px; }
+      .privacy-card p.muted { margin-top: 14px; }
+      .code { margin: 0; padding: 22px; border-radius: 14px; background: var(--ground); font-size: 14px; line-height: 1.7; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+
+      .next { padding-top: 96px; }
+      .next-lede { margin-top: 10px; }
+      .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 32px; border-top: 1px solid var(--hair); }
+      .next-item { padding: 24px 24px 0 0; }
+      .next-item + .next-item { padding-left: 24px; border-left: 1px solid var(--hair); }
+      .next-item h3 { font-size: 19px; }
+      .next-item p { margin-top: 8px; font-size: 15px; }
+
+      .final { text-align: center; padding: 120px 0 72px; }
+      .final h2 { font-size: clamp(34px, 5vw, 56px); }
+      .final p { margin-top: 12px; font-size: 18px; }
+
+      .foot { border-top: 1px solid var(--hair); padding: 28px 0 40px; font-size: 14px; display: grid; gap: 6px; }
+
+      @media (max-width: 900px) {
+        .hero { grid-template-columns: 1fr; padding-top: 24px; }
+        .hero-phones { height: 470px; }
+        .hero-phones .phone { width: 210px; }
+        .hero-phones .front { right: auto; left: calc(50% - 160px); }
+        .hero-phones .back { right: calc(50% - 175px); }
+        .promises, .extras { grid-template-columns: 1fr; }
+        .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; justify-items: center; text-align: center; }
+        .feature.flip .feature-phone { order: 0; }
+        .feature-phone { width: 240px; }
+        .privacy-card { grid-template-columns: 1fr; padding: 28px; }
+        .next-grid { grid-template-columns: 1fr 1fr; }
+        .next-item, .next-item + .next-item { padding: 20px 16px 20px 0; border-left: 0; }
+      }
+      @media (max-width: 560px) {
+        nav a:not(:last-child) { display: none; }
+        .strip-card { padding: 22px 16px; }
+        .tick-name { font-size: 13px; }
+        .tick-time { font-size: 12px; }
+        .next-grid { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+    </style>
+  </body>
+</html>

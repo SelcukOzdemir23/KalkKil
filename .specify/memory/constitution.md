@@ -1,3 +1,11 @@
+<!--
+Sync Impact Report
+- Version: 1.0.0 → 1.1.0 (MINOR: Principle II materially expanded)
+- Changed: II. Same Minute as Diyanet — the ±1 min parity rule is unchanged for districts
+  Diyanet publishes; the 208 `approximate` districts are now calculated from their own
+  location (owner decision, spec 002) instead of the province centre, with a visible note.
+- Follow-up: README and AGENTS claims, docs/DECISIONS.md entry (spec 002 implementation).
+-->
 # KalkKıl Constitution
 
 KalkKıl is an open-source (MIT), ad-free, offline prayer-times app for Android, made for people
@@ -31,10 +39,15 @@ Free software users choose apps they can verify, build and redistribute.
 - `__tests__/domain/diyanet.test.ts` (every time within ±1 minute of Diyanet's published
   times) MUST pass on every change that touches calculation parameters, district data, or
   the time domain.
-- Districts without a solved coordinate MUST be marked `approximate`; invented coordinates
-  are forbidden.
+- Districts for which Diyanet publishes no times of its own MUST be marked `approximate`.
+  Their times MUST be calculated from the district's own location, taken from a documented,
+  freely licensed source; invented coordinates are forbidden. The app MUST tell the user that
+  these times are calculated, not published by Diyanet, and MAY differ from the Diyanet app
+  by a minute or two.
 
-Rationale: a prayer-times app that is off by a minute has failed at its only job.
+Rationale: a prayer-times app that is off by a minute has failed at its only job. Where
+Diyanet publishes, we match it; where it does not, the closest honest answer is the
+district's own sky, not the province centre's.
 
 ### III. Reliable Without Opening the App
 
@@ -157,4 +170,4 @@ Rationale: the parts that cannot be seen (a notification at 04:51) are the parts
 - Every plan MUST pass the Constitution Check gate; every PR review checks compliance.
   A justified exception is written into the feature's `plan.md` (Complexity Tracking).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
+**Version**: 1.1.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09

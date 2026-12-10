@@ -14,7 +14,11 @@ import {Chip} from '../ui/Chip';
 import {Divider} from '../ui/Divider';
 import {Text} from '../ui/Text';
 import {useTheme} from '../theme/ThemeProvider';
-import {detectDistrict} from '../services/location';
+import {District} from '../data/districts';
+import {DistrictSuggestion} from '../domain/district-locate';
+import {ATTRIBUTION, displayName} from '../i18n/tr';
+import {CalculatedNote, DistrictCandidates} from '../features/location/DistrictCandidates';
+import {detectDistrict, selectedDistrict} from '../services/location';
 import {
   requestNotificationPermission,
   sendTestNotification,
@@ -169,6 +173,9 @@ export function SettingsScreen() {
   const [testNotifLoading, setTestNotifLoading] = useState(false);
   const locationLabel = getLocationLabel();
   const savedLocation = getLocation();
+  const current = selectedDistrict();
+  /** Yenile'nin emin olamadığı öneri; adaylar konum bölümünde gösterilir. */
+  const [suggestion, setSuggestion] = useState<DistrictSuggestion | null>(null);
 
   const [alertState, setAlertState] = useState<{
     visible: boolean;
@@ -184,27 +191,42 @@ export function SettingsScreen() {
     setAlertState(prev => ({...prev, visible: false}));
   }, []);
 
-  const handleRefreshLocation = useCallback(async () => {
-    setLocationLoading(true);
-    const result = await detectDistrict();
-    if (result.success) {
+  const applyDistrict = useCallback(
+    (district: District) => {
       saveLocation(
-        result.district.latitude,
-        result.district.longitude,
-        result.district.province,
-        result.district.name,
+        district.latitude,
+        district.longitude,
+        district.province,
+        district.name,
       );
       setLocationPermissionGranted(true);
       requestRefresh();
-      showAlert(
-        'Konum güncellendi',
-        `Vakitler ${result.district.province}, ${result.district.name} için yeniden hesaplandı.`,
-      );
+    },
+    [requestRefresh],
+  );
+
+  const handleRefreshLocation = useCallback(async () => {
+    setLocationLoading(true);
+    setSuggestion(null);
+    // Her zaman yeni konum: önbellekteki eski konum kullanılmaz (FR-004).
+    const result = await detectDistrict({fresh: true});
+    if (result.success) {
+      const district = result.suggestion.district;
+      applyDistrict(district);
+      if (result.suggestion.certain) {
+        const name =
+          district.name === district.province
+            ? displayName(district.province)
+            : `${displayName(district.name)}, ${displayName(district.province)}`;
+        showAlert('Konum güncellendi', `Vakitler ${name} için yeniden hesaplandı.`);
+      } else {
+        setSuggestion(result.suggestion);
+      }
     } else {
       showAlert('Konum alınamadı', result.error);
     }
     setLocationLoading(false);
-  }, [requestRefresh, showAlert]);
+  }, [applyDistrict, showAlert]);
 
   const handleTestNotification = useCallback(async () => {
     setTestNotifLoading(true);
@@ -263,6 +285,7 @@ export function SettingsScreen() {
                   ? 'Vakitler bu konuma göre hesaplanıyor'
                   : 'Konum seçilmedi'}
               </Text>
+              <CalculatedNote district={current} />
             </View>
 
             <Pressable
@@ -285,6 +308,11 @@ export function SettingsScreen() {
               )}
             </Pressable>
           </View>
+          <DistrictCandidates
+            suggestion={suggestion}
+            selected={current ?? null}
+            onChoose={applyDistrict}
+          />
         </Section>
 
         <Section title="Bildirimler">
@@ -341,6 +369,8 @@ export function SettingsScreen() {
           <InfoRow label="Sürüm" value={APP_VERSION} />
           <Divider />
           <InfoRow label="Hesaplama yöntemi" value="Diyanet" />
+          <Divider />
+          <InfoRow label={ATTRIBUTION.mapDataLabel} value={ATTRIBUTION.mapDataValue} />
         </Section>
 
         <Text

@@ -1,6 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 
-import {DISTRICTS, nearestDistrict, searchDistricts} from '../../src/data/districts';
+import {DISTRICTS, searchDistricts} from '../../src/data/districts';
+import {locateDistrict} from '../../src/domain/district-locate';
 import {calculateDailyTimes, PrayerKey} from '../../src/domain/prayer';
 
 /**
@@ -197,18 +198,19 @@ describe('ilçe verisi', () => {
     expect(searchDistricts('istanbul').length).toBeGreaterThan(0);
   });
 
-  it('en yakın ilçeyi bulur', () => {
-    expect(nearestDistrict(41.0, 29.0)?.province).toBe('İSTANBUL');
+  const locate = (latitude: number, longitude: number) =>
+    locateDistrict({latitude, longitude}, 20, 'precise')?.district;
+
+  it('konumdan ilçeyi bulur', () => {
+    expect(locate(41.0, 29.0)?.province).toBe('İSTANBUL');
   });
 
   /**
    * GPS önerisi, gerçek cihaz noktalarında doğru ili vermeli.
    *
-   * Çözülen koordinatlar Diyanet'in referans noktası; gerçek coğrafi
-   * merkezlerin ~0.24° kuzeyinde kalıyorlar. `nearestDistrict` ölçülen GPS
-   * noktasını aynı kayma kadar güneye çekip karşılaştırıyor. Bu düzeltme
-   * olmadan İstanbul'un tamamı SULTANGAZİ'ye, Ankara ÇANKAYA KAHRAMANKAZAN'a
-   * düşüyordu (yalnızca 1/12 nokta doğruydu); düzeltmeyle 10/12.
+   * 002 öncesi öneri en yakın Diyanet referans noktasıydı ve 0.24° kayma
+   * düzeltmesine rağmen 12 noktanın 10'unu bulabiliyordu. Artık OSM ilçe
+   * sınırlarıyla aranıyor (src/domain/district-locate.ts).
    */
   const GPS_POINTS: Array<[string, number, number]> = [
     ['İSTANBUL', 41.0186, 28.9395], // Fatih, tarihi yarımada
@@ -226,7 +228,7 @@ describe('ilçe verisi', () => {
 
   for (const [province, latitude, longitude] of GPS_POINTS) {
     it('GPS ' + province + ' (' + latitude + ', ' + longitude + ') doğru ili verir', () => {
-      expect(nearestDistrict(latitude, longitude)?.province).toBe(province);
+      expect(locate(latitude, longitude)?.province).toBe(province);
     });
   }
 });
@@ -255,4 +257,64 @@ describe('Diyanet uyumu (gönderilen koordinatlarla)', () => {
       }
     });
   }
+});
+
+describe('Hesaplanan ilçeler (spec 002, SC-003a)', () => {
+  // Geç yükleme: sınır dosyası büyük, yalnızca bu blokta gerekiyor.
+  const {DISTRICT_BOUNDARIES} = require('../../src/data/boundaries') as typeof import('../../src/data/boundaries');
+  const {decodeRing, pointInRings} = require('../../src/domain/geo') as typeof import('../../src/domain/geo');
+  const {PUBLISHED_COORDINATES} = require('../fixtures/published-coordinates') as typeof import('../fixtures/published-coordinates');
+
+  const byKey = new Map(DISTRICTS.map(d => [`${d.province}/${d.name}`, d]));
+
+  it('source: osm ⇔ approximate', () => {
+    for (const d of DISTRICTS) {
+      expect(d.source === 'osm').toBe(Boolean(d.approximate));
+    }
+    expect(DISTRICTS.filter(d => d.approximate)).toHaveLength(208);
+  });
+
+  it('il merkezi olmayan her hesaplanan ilçe ilinden farklı koordinatta', () => {
+    // "MERKEZ" kaydı, il adıyla yayımlanan kaydın kopyasıdır (aynı ilçe) ve
+    // bilerek onun koordinatını alır (tools/build-boundaries.mjs DUPLICATES).
+    const same: string[] = [];
+    for (const d of DISTRICTS) {
+      if (!d.approximate || d.name === d.province || d.name === 'MERKEZ') {
+        continue;
+      }
+      const centre = byKey.get(`${d.province}/${d.province}`)!;
+      if (d.latitude === centre.latitude && d.longitude === centre.longitude) {
+        same.push(`${d.province}/${d.name}`);
+      }
+    }
+    expect(same).toEqual([]);
+  });
+
+  it('yayımlanan ilçelerin koordinatları 002 öncesiyle aynı (FR-006)', () => {
+    expect(DISTRICTS.filter(d => !d.approximate)).toHaveLength(PUBLISHED_COORDINATES.length);
+    for (const [province, name, latitude, longitude] of PUBLISHED_COORDINATES) {
+      const d = byKey.get(`${province}/${name}`);
+      expect(d).toBeDefined();
+      expect([d!.latitude, d!.longitude]).toEqual([latitude, longitude]);
+    }
+  });
+
+  it.each([
+    'İSTANBUL/KADIKÖY',
+    'İSTANBUL/ÜSKÜDAR',
+    'İSTANBUL/BEŞİKTAŞ',
+    'İSTANBUL/FATİH',
+    'İSTANBUL/ŞİŞLİ',
+    'ADANA/SEYHAN',
+    'ADANA/YÜREĞİR',
+    'ADANA/ÇUKUROVA',
+    'İZMİR/KONAK',
+    'ANKARA/ÇANKAYA',
+  ])('%s: OSM merkezi kendi sınırının içinde ve kayıt hesaplanan', key => {
+    expect(byKey.get(key)?.approximate).toBe(true);
+    const boundary = DISTRICT_BOUNDARIES.find(b => b.k === key);
+    expect(boundary).toBeDefined();
+    const rings = boundary!.r.map(decodeRing);
+    expect(pointInRings(boundary!.c[0], boundary!.c[1], rings)).toBe(true);
+  });
 });

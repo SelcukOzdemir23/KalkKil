@@ -237,3 +237,42 @@ yayınlanacak. Sonuçları:
 **Doğrulama.** Kontroller bilerek bozulunca (INTERNET geri, play-services
 eklendi) ikisi de nedeni adıyla başarısız oldu. Emülatör sonuçları:
 `specs/001-privacy-proof/checklists/device-validation.md`.
+
+## 11. İlçe sınırları ve hesaplanan ilçeler (2026-12-09)
+
+**Bağlam.** İlçe önerisi en yakın Diyanet referans noktasını seçiyordu. Diyanet'in
+ayrı yayımlamadığı 208 ilçe (İstanbul'da 20'si: Kadıköy, Üsküdar, Fatih…) il
+merkezinin koordinatını paylaştığı için hiç önerilemiyordu: Üsküdar'da öneri
+"İstanbul · İl merkezi" idi. Bu ilçelerin vakti de il merkezinden hesaplanıyordu.
+
+**Karar.**
+
+- "Hangi ilçenin içindeyim" sorusu OpenStreetMap ilçe sınırlarıyla, cihazda
+  cevaplanır (`src/domain/district-locate.ts`). Veri `tools/build-boundaries.mjs`
+  ile üretilir, ODbL ile lisanslıdır (`src/data/BOUNDARIES-LICENSE.md`).
+- Sahibin kararıyla (spec 002, Q1: B) hesaplanan ilçelerin vakti ilçenin kendi
+  konumundan hesaplanır; anayasa II v1.1.0 buna göre değişti. Diyanet'in
+  yayımladığı 868 ilçenin koordinatına dokunulmaz, ±1 dk testi aynen geçer.
+- Koordinat: ilçenin OSM merkezi, Diyanet'in il çerçevesine taşınarak
+  `ref(ilçe) = ref(il) + (merkez(ilçe) − merkez(il))`. Böylece Diyanet'in
+  referans noktalarındaki kayma (≈0.24° güney) korunur, fark yalnızca gerçek
+  coğrafyadan gelir.
+- OSM adları Diyanet yazımına `matchKey` (katlama, "(A)" gibi ekleri ve boşlukları
+  atma) ve elle doğrulanmış küçük bir takma ad tablosuyla eşlenir; tahmin yok.
+
+**Bulgu: kopya kayıtlar (2026-12-10).** 208 "hesaplanan" kaydın 73'ü aslında
+Diyanet'in yayımladığı bir ilçenin ikinci yazımı: büyükşehir olmayan 51 ilin
+"MERKEZ" kaydı (il adıyla yayımlanan kaydın kopyası), "YENİPAZAR" / "YENİPAZAR (A)",
+"BÜYÜKORHAN" / "BÜYÜK ORHAN", "DOĞUBAYAZIT" / "DOĞUBEYAZIT" gibi. Bunlar artık
+yayımlanan kaydın çözülmüş koordinatını alır, yani Diyanet ile aynı dakikayı
+gösterir; sınır yayımlanan kayda verilir. Gerçekten hesaplanan ilçe 135.
+Liste: raporun "Aynı ilçenin yaklaşık kopyaları" bölümü. Açık iş (sürüm öncesi
+hata turu): bu kopyalar ilçe listesinde ikinci kez görünüyor ve "Diyanet
+yayımlamıyor" notunu gösteriyor.
+
+**Ölçüm.** Yöntem, yayımlanan ilçelerin koordinatını kendi ilinden tahmin edip
+çözülmüş koordinatla karşılaştırarak sınandı: sonuç ve dağılım
+[docs/data/boundaries-report.md](data/boundaries-report.md).
+Release APK: 49 797 541 → 50 522 473 bayt (+0,69 MB; JS bundle 2,79 → 3,77 MB),
+sınır 2 MB. Öneri süresi (emülatör, soğuk açılış, 10 ölçüm): medyan 116,5 ms, bunun
+~25 ms'i ilçe bulma (`specs/002-location-qibla-accuracy/checklists/device-validation.md` satır 10).

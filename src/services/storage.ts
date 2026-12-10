@@ -20,6 +20,8 @@ const KEYS = {
   CACHED_PRAYER_TIMES: 'cache.prayerTimes',
   LOCATION_PERMISSION: 'permissions.location',
   ONBOARDING_DONE: 'app.onboardingDone',
+  TRAVEL_LAST_CHECK: 'travel.lastCheckAt',
+  TRAVEL_DISMISSED: 'travel.dismissed',
 } as const;
 
 /**
@@ -127,6 +129,26 @@ export function getLocationLabel(): string {
   if (loc.district) return loc.district;
   if (loc.city) return loc.city;
   return 'Kayıtlı konum';
+}
+
+// ─── Yolculuk kontrolü (spec 002, FR-004a) ───
+
+/** Son yolculuk kontrolünün zamanı (epoch ms). */
+export function getTravelLastCheckAt(): number | undefined {
+  return getNumber(KEYS.TRAVEL_LAST_CHECK);
+}
+
+export function setTravelLastCheckAt(time: number): void {
+  setValue(KEYS.TRAVEL_LAST_CHECK, time);
+}
+
+/** Kapatılan şerit: "İL/İLÇE@YYYY-MM-DD". */
+export function getTravelDismissed(): string | undefined {
+  return getString(KEYS.TRAVEL_DISMISSED);
+}
+
+export function setTravelDismissed(value: string): void {
+  setValue(KEYS.TRAVEL_DISMISSED, value);
 }
 
 export function getPrayerMode(): boolean {

@@ -14,6 +14,7 @@ import {SettingsScreen} from './src/screens/SettingsScreen';
 import {QiblaScreen} from './src/screens/QiblaScreen';
 import {getOnboardingCompleted, initializeStorage} from './src/services/storage';
 import {setupNotificationChannel} from './src/services/notifications';
+import {reconcileStoredDistrict} from './src/services/location';
 import {ThemeRoot, useTheme, lightPalette} from './src/theme';
 import {Text} from './src/ui/Text';
 import {OnboardingScreen} from './src/features/onboarding/OnboardingScreen';
@@ -159,7 +160,12 @@ function App(): React.JSX.Element {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    initializeStorage().then(() => setReady(true));
+    initializeStorage().then(() => {
+      // Ana ekran bildirimleri ve widget'ı kurmadan önce: kayıtlı ilçe eski
+      // (il merkezi) koordinattaysa güncel koordinata taşınır (spec 002).
+      reconcileStoredDistrict();
+      setReady(true);
+    });
   }, []);
 
   if (!ready) {

@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState, useCallback} from 'react';
-import {View, ScrollView, ActivityIndicator} from 'react-native';
+import {View, ScrollView, ActivityIndicator, AppState} from 'react-native';
 import {Bell, Moon} from 'lucide-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
@@ -21,7 +21,23 @@ import {
   checkNotificationPermission,
 } from '../services/notifications';
 import {syncWidget} from '../services/widget';
-import {getLocation, getLocationLabel, getPrayerMode} from '../services/storage';
+import {
+  getLocation,
+  getLocationLabel,
+  getPrayerMode,
+  saveLocation,
+  setTravelDismissed,
+} from '../services/storage';
+import {District} from '../data/districts';
+import {
+  CalculatedNote,
+  TravelBanner,
+} from '../features/location/DistrictCandidates';
+import {
+  checkTravel,
+  selectedDistrict,
+  travelDismissKey,
+} from '../services/location';
 
 export function HomeScreen() {
   const {
@@ -29,6 +45,8 @@ export function HomeScreen() {
     kerahatWindows,
     notificationTiming,
     prayerNotifications,
+    requestRefresh,
+    refreshKey,
   } = useAppContext();
   const insets = useSafeAreaInsets();
   // Sekme adları App.tsx'te tanımlı; boş durumdan Ayarlar'a yönlendirmek için.
@@ -39,6 +57,9 @@ export function HomeScreen() {
   const prevNextPrayerName = useRef<string | null>(null);
   const [locationLoading, setLocationLoading] = useState(true);
   const [locationInfo, setLocationInfo] = useState<string | null>(null);
+  /** Kullanıcı başka bir ilçede görünüyorsa o ilçe (FR-004a). */
+  const [travel, setTravel] = useState<District | null>(null);
+  const [current, setCurrent] = useState<District | undefined>(selectedDistrict);
   const [alertState, setAlertState] = useState<{
     visible: boolean;
     title: string;
@@ -60,13 +81,56 @@ export function HomeScreen() {
   // Konum onboarding'de seçilir; burada yalnızca okunur. Bildirim izni de
   // onboarding'de bir kez istenir — her açılışta tekrar sormak, izni reddetmiş
   // kullanıcıya ana ekranda sürekli diyalog göstermek demek.
+  // Ayarlar'da ilçe değişince (refreshKey) üst satır ve not da güncellenir.
   useEffect(() => {
     const cached = getLocation();
     if (cached) {
       setLocationInfo(getLocationLabel());
     }
+    setCurrent(selectedDistrict());
     setLocationLoading(false);
+  }, [refreshKey]);
+
+  // Yolculuk kontrolü: açılışta ve uygulama öne gelince. İzin istemez,
+  // ekranı bekletmez; sonuç yoksa hiçbir şey görünmez.
+  useEffect(() => {
+    let alive = true;
+    const run = () => {
+      checkTravel().then(found => {
+        if (alive && found) {
+          setTravel(found);
+        }
+      });
+    };
+    run();
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        run();
+      }
+    });
+    return () => {
+      alive = false;
+      subscription.remove();
+    };
   }, []);
+
+  const acceptTravel = useCallback(() => {
+    if (!travel) {
+      return;
+    }
+    saveLocation(travel.latitude, travel.longitude, travel.province, travel.name);
+    setLocationInfo(getLocationLabel());
+    setCurrent(travel);
+    setTravel(null);
+    requestRefresh();
+  }, [travel, requestRefresh]);
+
+  const dismissTravel = useCallback(() => {
+    if (travel) {
+      setTravelDismissed(travelDismissKey(travel));
+    }
+    setTravel(null);
+  }, [travel]);
 
   // Vakit değişince kullanıcıyı uygulama içinde de uyar.
   useEffect(() => {
@@ -199,6 +263,16 @@ export function HomeScreen() {
             backgroundColor: palette.hairlineStrong,
           }}
         />
+
+        <CalculatedNote district={current} />
+
+        {travel ? (
+          <TravelBanner
+            district={travel}
+            onChange={acceptTravel}
+            onDismiss={dismissTravel}
+          />
+        ) : null}
 
         {error ? (
           <Text variant="caption" tone="accent" style={{marginTop: spacing.lg}}>

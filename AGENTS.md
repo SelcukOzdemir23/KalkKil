@@ -1,7 +1,8 @@
 # AGENTS.md — KalkKıl
 
 KalkKıl: reklamsız, çevrimdışı, açık kaynak (MIT) bir Android namaz vakti uygulaması.
-Vakitler cihazda hesaplanır ve Diyanet ile aynı dakikayı gösterir.
+Vakitler cihazda hesaplanır; Diyanet'in yayımladığı ilçelerde Diyanet ile aynı dakikayı
+gösterir, yayımlamadığı 208 ilçede ilçenin kendi konumundan hesaplar (anayasa II).
 React Native 0.76 (bare) + TypeScript + Kotlin (widget, yerel kod).
 
 ## Kaynak sırası
@@ -33,7 +34,11 @@ Durum ve sıra: `docs/ROADMAP.md`. Bir özellik bitince satırı güncellenir.
 - `src/screens/`: sekme ekranları. `src/ui/`: tasarım sistemi primitifleri.
 - `src/theme/`: token'lar, palet, güneşe göre tema. `src/i18n/tr.ts`: tüm metinler.
 - `src/services/`: depolama, konum, bildirim, widget köprüsü.
-- `src/data/districts.ts`: üretilir (`tools/build-districts.mjs`), elle düzenlenmez.
+- `src/data/districts.ts`: üretilir, elle düzenlenmez. Yayımlanan ilçeler
+  `tools/build-districts.mjs`'e, `source: 'osm'` satırları (hesaplanan ilçeler)
+  `tools/build-boundaries.mjs`'e aittir.
+- `src/data/boundaries.ts`: OSM ilçe sınırları (ODbL), `tools/build-boundaries.mjs`
+  üretir; rapor `docs/data/boundaries-report.md`.
 - `android/app/src/main/java/com/kalkkil/`: widget, köprü, boot receiver (Kotlin).
 
 ## Merge öncesi zorunlu kontroller

@@ -12,6 +12,7 @@ import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
 import com.facebook.soloader.SoLoader
 import com.kalkkil.bridge.WidgetBridgePackage
+import com.kalkkil.compass.CompassPackage
 import com.kalkkil.location.PlatformLocationPackage
 
 class MainApplication : Application(), ReactApplication {
@@ -22,6 +23,7 @@ class MainApplication : Application(), ReactApplication {
             PackageList(this).packages.apply {
               add(WidgetBridgePackage())
               add(PlatformLocationPackage())
+              add(CompassPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

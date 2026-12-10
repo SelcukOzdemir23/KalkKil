@@ -271,7 +271,7 @@ describe('Hesaplanan ilçeler (spec 002, SC-003a)', () => {
     for (const d of DISTRICTS) {
       expect(d.source === 'osm').toBe(Boolean(d.approximate));
     }
-    expect(DISTRICTS.filter(d => d.approximate)).toHaveLength(208);
+    expect(DISTRICTS.filter(d => d.approximate)).toHaveLength(135);
   });
 
   it('il merkezi olmayan her hesaplanan ilçe ilinden farklı koordinatta', () => {

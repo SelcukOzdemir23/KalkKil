@@ -4,7 +4,8 @@ import {
   requestMultiple,
   PERMISSIONS,
 } from 'react-native-permissions';
-import {District, DISTRICTS} from '../data/districts';
+import {District} from '../data/districts';
+import {resolveDistrict} from '../domain/district-search';
 import {DistrictSuggestion, locateDistrict} from '../domain/district-locate';
 import {
   LocationPermission,
@@ -212,8 +213,7 @@ export function selectedDistrict(): District | undefined {
   if (!stored?.city) {
     return undefined;
   }
-  const name = stored.district ?? stored.city;
-  return DISTRICTS.find(d => d.province === stored.city && d.name === name);
+  return resolveDistrict(stored.city, stored.district ?? stored.city);
 }
 
 /**
@@ -230,7 +230,14 @@ export function reconcileStoredDistrict(): boolean {
   if (!stored || !district) {
     return false;
   }
-  if (stored.latitude === district.latitude && stored.longitude === district.longitude) {
+  // Kopya bir yazımla kaydedildiyse ("ADIYAMAN/MERKEZ") ad da asıl kayda taşınır.
+  const sameName =
+    stored.city === district.province && (stored.district ?? stored.city) === district.name;
+  if (
+    sameName &&
+    stored.latitude === district.latitude &&
+    stored.longitude === district.longitude
+  ) {
     return false;
   }
   saveLocation(district.latitude, district.longitude, district.province, district.name);

@@ -8,11 +8,12 @@
 | | |
 |---|---|
 | OSM ilçe ilişkisi | 975 |
-| Eşleşen kayıt | 973 / 1076 |
+| Eşleşen kayıt | 973 / 1003 |
 | Sınırı olmayan büyükşehir il merkezi kaydı | 30 (beklenen) |
 | `boundaries.ts` boyutu | 1067 KB (sınır 2048 KB) |
 | Sadeleştirme | 0.0003° |
-| Hesaplanan ilçe koordinatı | 208 / 208 |
+| Hesaplanan ilçe koordinatı | 135 / 135 |
+| Kopya kayıt (takma ad) | 73 |
 | Durum | Geçti |
 
 ## Karar 5 doğrulaması
@@ -28,7 +29,7 @@ hesaplananlarla karşılaştırır. Her ilçe için 12 gün × 6 vakit içindeki
 
 Seçilen: **il çerçevesi**.
 
-## Aynı ilçenin yaklaşık kopyaları (yayımlanan koordinatı alır)
+## Aynı ilçenin kopyaları (listeden çıkarıldı, `DISTRICT_ALIASES`)
 
 - ADIYAMAN/MERKEZ → ADIYAMAN/ADIYAMAN
 - AFYONKARAHİSAR/MERKEZ → AFYONKARAHİSAR/AFYONKARAHİSAR

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Palet renkleri (src/theme/palette.ts ile aynı; __tests__/theme/native-colors.test.ts
+  eşitliği denetler). Yerel kaynaklar (ikon, splash, widget) yalnızca bunları kullanır.
+-->
+<resources>
+  <color name="kk_ground_light">#E6E8E1</color>
+  <color name="kk_ink_light">#101C19</color>
+  <color name="kk_ink_muted_light">#A8101C19</color>
+  <color name="kk_hairline_light">#24101C19</color>
+  <color name="kk_accent_light">#186A5E</color>
+
+  <color name="kk_ground_dark">#0B1211</color>
+  <color name="kk_ink_dark">#E3E6DD</color>
+  <color name="kk_ink_muted_dark">#A3E3E6DD</color>
+  <color name="kk_hairline_dark">#21E3E6DD</color>
+  <color name="kk_accent_dark">#55B9A7</color>
+
+  <color name="ic_launcher_background">@color/kk_ground_light</color>
+  <!-- Android 12'de (API 31–32) ilk splash karesi bunu kullanır; gece ayarında values-night. -->
+  <color name="kk_splash_ground">@color/kk_ground_light</color>
+</resources>

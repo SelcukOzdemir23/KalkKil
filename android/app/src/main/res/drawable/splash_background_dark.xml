@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 31 öncesi splash: pencere zemini + ortada işaret (dark). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@color/kk_ground_dark" />
+  <item
+      android:width="144dp"
+      android:height="144dp"
+      android:gravity="center"
+      android:drawable="@drawable/mark_splash_dark" />
+</layer-list>

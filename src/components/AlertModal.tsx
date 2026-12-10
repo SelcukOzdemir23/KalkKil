@@ -1,14 +1,27 @@
 import React, {useEffect, useRef} from 'react';
-import {Modal, View, Pressable, Animated} from 'react-native';
-import {AlertTriangle} from 'lucide-react-native';
+import {Modal, View, Animated} from 'react-native';
 import {useTheme} from '../theme/ThemeProvider';
+import {COMMON} from '../i18n/tr';
 import {Text} from '../ui/Text';
+import {Glyph, type GlyphName} from '../ui/Glyph';
+import {Touchable} from '../ui/Touchable';
+import {useReducedMotion} from '../hooks/useReducedMotion';
+import {touchTarget} from '../theme/tokens';
+
+/** Uyarının türü glifini seçer; başarı mesajında uyarı işareti çıkmaz (FR-004). */
+export type AlertKind = 'success' | 'info' | 'warning';
+
+const KIND_GLYPH: Record<AlertKind, GlyphName> = {
+  success: 'success',
+  info: 'info',
+  warning: 'warning',
+};
 
 interface AlertModalProps {
   visible: boolean;
   title: string;
   message: string;
-  icon?: React.ReactNode;
+  kind?: AlertKind;
   buttonText?: string;
   onClose: () => void;
 }
@@ -17,34 +30,29 @@ export function AlertModal({
   visible,
   title,
   message,
-  icon,
-  buttonText = 'Tamam',
+  kind = 'info',
+  buttonText = COMMON.ok,
   onClose,
 }: AlertModalProps) {
-  const {palette, radius, spacing} = useTheme();
+  const {palette, radius, spacing, motion} = useTheme();
+  const reducedMotion = useReducedMotion();
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.96)).current;
 
   useEffect(() => {
-    if (visible) {
-      Animated.parallel([
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 180,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          friction: 9,
-          tension: 90,
-          useNativeDriver: true,
-        }),
-      ]).start();
-    } else {
+    if (!visible) {
       fadeAnim.setValue(0);
-      scaleAnim.setValue(0.96);
+      return;
     }
-  }, [visible, fadeAnim, scaleAnim]);
+    if (reducedMotion) {
+      fadeAnim.setValue(1);
+      return;
+    }
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: motion.fast + 40,
+      useNativeDriver: true,
+    }).start();
+  }, [visible, reducedMotion, fadeAnim, motion.fast]);
 
   return (
     <Modal
@@ -59,9 +67,9 @@ export function AlertModal({
           justifyContent: 'center',
           paddingHorizontal: spacing.xxl,
         }}>
-        <Animated.View
-          style={{opacity: fadeAnim, transform: [{scale: scaleAnim}]}}>
+        <Animated.View style={{opacity: fadeAnim}}>
           <View
+            accessibilityViewIsModal
             style={{
               borderRadius: radius.xl,
               borderWidth: 1,
@@ -73,20 +81,23 @@ export function AlertModal({
             }}>
             <View
               style={{
-                width: 52,
-                height: 52,
-                borderRadius: 26,
+                width: touchTarget,
+                height: touchTarget,
+                borderRadius: radius.md,
+                borderWidth: 1,
+                borderColor: palette.hairline,
                 backgroundColor: palette.accentSoft,
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginBottom: spacing.lg,
               }}>
-              {icon || (
-                <AlertTriangle size={22} color={palette.accent} strokeWidth={2} />
-              )}
+              <Glyph name={KIND_GLYPH[kind]} tone="accent" />
             </View>
 
-            <Text variant="title" style={{textAlign: 'center'}}>
+            <Text
+              variant="title"
+              accessibilityRole="header"
+              style={{textAlign: 'center'}}>
               {title}
             </Text>
 
@@ -97,21 +108,24 @@ export function AlertModal({
               {message}
             </Text>
 
-            <Pressable
+            <Touchable
               onPress={onClose}
-              style={({pressed}) => ({
+              accessibilityRole="button"
+              accessibilityLabel={buttonText}
+              style={{alignSelf: 'stretch'}}
+              contentStyle={({pressed}) => ({
+                minHeight: touchTarget,
+                justifyContent: 'center',
                 backgroundColor: pressed ? palette.accentSoft : 'transparent',
-                paddingVertical: spacing.md,
                 borderRadius: radius.md,
                 borderWidth: 1,
                 borderColor: palette.hairlineStrong,
-                width: '100%',
                 alignItems: 'center',
               })}>
               <Text variant="label" tone="accent">
                 {buttonText}
               </Text>
-            </Pressable>
+            </Touchable>
           </View>
         </Animated.View>
       </View>

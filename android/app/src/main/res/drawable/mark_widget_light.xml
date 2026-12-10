@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget'taki küçük işaret (light), güvenli daireye kırpılmış. Kaynak: assets/brand/mark.svg, ölçüler specs/003-design-direction/contracts/mark.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="66"
+    android:viewportHeight="66">
+  <group android:translateX="-21" android:translateY="-21" android:scaleX="1" android:scaleY="1">
+      <path android:fillColor="@color/kk_ink_light" android:pathData="M55.5,30h3v48h-3zM42,31h12v2h-12zM47,39.8h7v2h-7zM42,48.6h12v2h-12zM47,57.4h7v2h-7zM42,66.2h12v2h-12zM47,75h7v2h-7z" />
+      <path android:fillColor="@color/kk_accent_light" android:pathData="M52,62.2h10v10h-10z" />
+  </group>
+</vector>

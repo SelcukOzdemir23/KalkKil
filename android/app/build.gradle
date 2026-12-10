@@ -76,7 +76,12 @@ def jscFlavor = 'org.webkit:android-jsc:+'
 def envVersionCode = System.getenv("ANDROID_VERSION_CODE")
 def envVersionName = System.getenv("ANDROID_VERSION_NAME")
 def appVersionCode = envVersionCode != null ? Integer.parseInt(envVersionCode) : 1
-def appVersionName = envVersionName != null ? envVersionName : "1.0"
+// Surum numarasinin tek kaynagi package.json; ayarlardaki "Surum" satiri da
+// BuildConfig.VERSION_NAME'i okur (WidgetBridgeModule.getConstants).
+def packageVersion = new groovy.json.JsonSlurper()
+        .parse(file("../../package.json"))
+        .version
+def appVersionName = envVersionName != null ? envVersionName : packageVersion
 
 android {
 buildToolsVersion rootProject.ext.buildToolsVersion

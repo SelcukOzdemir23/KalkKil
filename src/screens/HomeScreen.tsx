@@ -1,18 +1,17 @@
 import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {View, ScrollView, ActivityIndicator, AppState} from 'react-native';
-import {Bell, Moon} from 'lucide-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {useAppContext} from '../context/AppContext';
 import {usePrayerTimes} from '../hooks/usePrayerTimes';
 import {useCountdown} from '../hooks/useCountdown';
-import {AlertModal} from '../components/AlertModal';
+import {AlertModal, type AlertKind} from '../components/AlertModal';
 import {EmptyState} from '../ui/EmptyState';
 import {DayTimeline} from '../features/prayer-times/DayTimeline';
 import {NextPrayerHero} from '../features/prayer-times/NextPrayerHero';
 import {findActiveKerahat, isSameDay} from '../domain/prayer';
-import {KERAHAT_LABELS, PRAYER_LABELS} from '../i18n/tr';
+import {COMMON, HOME_MESSAGES, KERAHAT_LABELS, PRAYER_LABELS} from '../i18n/tr';
 import {useTheme} from '../theme/ThemeProvider';
 import {Text} from '../ui/Text';
 import {
@@ -64,15 +63,12 @@ export function HomeScreen() {
     visible: boolean;
     title: string;
     message: string;
-    icon?: React.ReactNode;
-  }>({visible: false, title: '', message: ''});
+    kind: AlertKind;
+  }>({visible: false, title: '', message: '', kind: 'info'});
 
-  const showAlert = useCallback(
-    (title: string, message: string, icon?: React.ReactNode) => {
-      setAlertState({visible: true, title, message, icon});
-    },
-    [],
-  );
+  const showAlert = useCallback((title: string, message: string, kind: AlertKind) => {
+    setAlertState({visible: true, title, message, kind});
+  }, []);
 
   const hideAlert = useCallback(() => {
     setAlertState(prev => ({...prev, visible: false}));
@@ -149,20 +145,20 @@ export function HomeScreen() {
           schedulePrayerNotifications(dailyTimes, 15);
         }
         showAlert(
-          `${prayerLabel} vakti girdi`,
-          `Namazdayım modu aktif. Bildirimler 15 dakika susturuldu.\n\n${prayerLabel} - ${timeStr}`,
-          <Moon size={22} color={palette.accent} />,
+          HOME_MESSAGES.prayerStarted(prayerLabel),
+          HOME_MESSAGES.prayerModeBody(prayerLabel, timeStr),
+          'info',
         );
       } else {
         showAlert(
-          `${prayerLabel} vakti girdi`,
-          `Saat ${timeStr} itibarıyla ${prayerLabel} vakti başladı.`,
-          <Bell size={22} color={palette.accent} />,
+          HOME_MESSAGES.prayerStarted(prayerLabel),
+          HOME_MESSAGES.prayerStartedBody(prayerLabel, timeStr),
+          'info',
         );
       }
     }
     prevNextPrayerName.current = nextPrayer.key;
-  }, [nextPrayer, showAlert, dailyTimes, palette.accent]);
+  }, [nextPrayer, showAlert, dailyTimes]);
 
   // Widget tek seferde 7 günlük plan alır ve geri sayımı kendi çizer.
   // Bu yüzden saniye başı değil, gün/konum değişince senkronlanır.
@@ -204,9 +200,9 @@ export function HomeScreen() {
   if (!isLoading && entries.length === 0) {
     return (
       <EmptyState
-        title="Konum gerekli"
-        body="Vakitler seçtiğiniz yere göre hesaplanır. Konum seçtiğinizde bugünün vakitleri burada görünecek."
-        actionLabel="Ayarlara git"
+        title={HOME_MESSAGES.emptyTitle}
+        body={HOME_MESSAGES.emptyBody}
+        actionLabel={HOME_MESSAGES.emptyAction}
         onAction={() => navigation.navigate('Ayarlar')}
       />
     );
@@ -223,7 +219,7 @@ export function HomeScreen() {
         }}>
         <ActivityIndicator color={palette.accent} />
         <Text variant="caption" tone="muted" style={{marginTop: spacing.lg}}>
-          Vakitler hazırlanıyor
+          {HOME_MESSAGES.loading}
         </Text>
       </View>
     );
@@ -242,14 +238,15 @@ export function HomeScreen() {
         <View
           style={{
             flexDirection: 'row',
+            flexWrap: 'wrap',
             alignItems: 'baseline',
             justifyContent: 'space-between',
             gap: spacing.md,
           }}>
           {/* Ölçü aletinin üst hattı: solda yer, sağda tarih. Selamlama yok —
               "İyi günler" her açlışta aynı, bilgi taşımıyor. */}
-          <Text variant="label" tone="muted" numberOfLines={1} style={{flexShrink: 1}}>
-            {locationInfo ?? 'Konum seçilmedi'}
+          <Text variant="label" tone="muted" style={{flexShrink: 1}}>
+            {locationInfo ?? COMMON.noLocation}
           </Text>
           <Text variant="label" tone="muted">
             {dateStr}
@@ -287,7 +284,7 @@ export function HomeScreen() {
         <View style={{marginTop: spacing.xxl}}>
           {!isSameDay(now, dailyTimes ? dailyTimes.fajr : now) && (
             <Text variant="label" tone="accent" style={{marginBottom: spacing.md}}>
-              Yarın
+              {HOME_MESSAGES.tomorrow}
             </Text>
           )}
           <DayTimeline
@@ -314,7 +311,7 @@ export function HomeScreen() {
               }}
             />
             <Text variant="caption" tone="accent">
-              Kerâhet vakti — {KERAHAT_LABELS[activeKerahat.reason]}
+              {HOME_MESSAGES.kerahat(KERAHAT_LABELS[activeKerahat.reason])}
             </Text>
           </View>
         )}
@@ -324,7 +321,7 @@ export function HomeScreen() {
         visible={alertState.visible}
         title={alertState.title}
         message={alertState.message}
-        icon={alertState.icon}
+        kind={alertState.kind}
         onClose={hideAlert}
       />
     </View>

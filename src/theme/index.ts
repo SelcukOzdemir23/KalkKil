@@ -5,5 +5,5 @@ export {lightPalette, darkPalette} from './palette';
 export type {Palette} from './palette';
 export {isNightAt} from './sun';
 export type {SunTimes} from './sun';
-export {motion, radius, spacing, typography} from './tokens';
+export {fontScaleCap, motion, radius, spacing, touchTarget, typography} from './tokens';
 export type {TextVariant} from './tokens';

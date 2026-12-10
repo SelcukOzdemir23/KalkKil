@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {COMMON, locationLabel} from '../i18n/tr';
 
 // In-memory cache for synchronous reads
 const cache = new Map<string, string>();
@@ -118,17 +119,13 @@ export function getLocation(): {latitude: number; longitude: number; city?: stri
   };
 }
 
+/** "Kadıköy, İstanbul" ya da il merkezinde "İstanbul" (FR-007). */
 export function getLocationLabel(): string {
   const loc = getLocation();
-  if (!loc) return 'Konum ayarlanmadı';
-  // İl merkezi seçildiğinde il ve ilçe adı aynı oluyor; "İSTANBUL, İSTANBUL"
-  // yazmak yerine tek ad yeter.
-  if (loc.city && loc.district && loc.district !== loc.city) {
-    return `${loc.city}, ${loc.district}`;
+  if (!loc?.city) {
+    return COMMON.noLocation;
   }
-  if (loc.district) return loc.district;
-  if (loc.city) return loc.city;
-  return 'Kayıtlı konum';
+  return locationLabel({province: loc.city, name: loc.district ?? loc.city});
 }
 
 // ─── Yolculuk kontrolü (spec 002, FR-004a) ───

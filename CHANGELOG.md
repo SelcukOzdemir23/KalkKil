@@ -6,7 +6,8 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 ## [Yayınlanmadı]
 
 Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
-kıble doğruluğu (specs/002-location-qibla-accuracy).
+kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
+(specs/003-design-direction).
 
 ### Eklendi
 
@@ -23,9 +24,19 @@ kıble doğruluğu (specs/002-location-qibla-accuracy).
   bir ilçenin ikinci yazımı (ör. il "MERKEZ" kayıtları); bunlar Diyanet'in
   koordinatını alır, gerçekten hesaplanan ilçe 135.
 - Ayarlar › Hakkında: "Harita verisi: © OpenStreetMap katkıcıları".
-
+- **Kendi işaretimiz.** "Gün Çizgisi" işareti başlatıcıda, tema ikonunda, splash'ta,
+  bildirimde ve widget'ta; hepsi vektör.
+- Ekran okuyucu etiketleri: vakit satırları, kalan süre ("Akşam vaktine 1 saat
+  12 dakika kaldı"), kıble okuması, sekmeler.
+- Ayarlar › Hakkında sürümü derlemeden okur.
 
 ### Değişti
+
+- Splash ve widget güneşe göre açık/koyu; uygulama teması Akşam vaktinde geçer.
+- Her dokunulabilir öğe en az 48 dp; ayar satırlarının tamamı dokunulabilir.
+- Konum her yerde "Kadıköy, İstanbul" biçiminde; Türkçe büyük harf (İ/ı) doğru.
+- Kıble ekranı yatayda kadranı kırpmıyor; iğne gecikmeden döner.
+- Başarı mesajlarında uyarı simgesi yerine başarı simgesi.
 
 - **Release APK internet izni istemiyor.** Bizim manifest'ten ve notifee'nin
   eklediği kopyadan kaldırıldı; debug Metro için tutuyor. README'de herkesin
@@ -50,6 +61,8 @@ kıble doğruluğu (specs/002-location-qibla-accuracy).
   deniyordu; artık ilçe yine önerilir. Diyalog da artık iki seçeneği sunuyor.
 
 ### Kaldırıldı
+
+- lucide-react-native ve PNG uygulama ikonları; çalışmayan Alegreya font dosyaları.
 
 - `react-native-sensors`: yerine projeye ait küçük bir Kotlin pusula modülü.
 

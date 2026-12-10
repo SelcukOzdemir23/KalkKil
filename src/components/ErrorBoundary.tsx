@@ -1,6 +1,8 @@
 import React, {Component, ReactNode, ErrorInfo} from 'react';
-import {View, Pressable, Text} from 'react-native';
+import {View, Text} from 'react-native';
+import {ERROR_MESSAGES} from '../i18n/tr';
 import {lightPalette} from '../theme/palette';
+import {Touchable} from '../ui/Touchable';
 
 interface Props {
   children: ReactNode;
@@ -45,8 +47,8 @@ export class ErrorBoundary extends Component<Props, State> {
             justifyContent: 'center',
             paddingHorizontal: 32,
           }}>
-          <Text style={{fontFamily: 'Alegreya-Bold', fontSize: 24, color: palette.ink}}>
-            Beklenmeyen bir hata oluştu
+          <Text accessibilityRole="header" style={{fontSize: 24, fontWeight: '600', color: palette.ink}}>
+            {ERROR_MESSAGES.title}
           </Text>
 
           <Text
@@ -56,8 +58,7 @@ export class ErrorBoundary extends Component<Props, State> {
               color: palette.inkMuted,
               marginTop: 10,
             }}>
-            Uygulamayı yeniden başlatmayı deneyebilir veya aşağıdaki butonla
-            tekrar deneyebilirsiniz.
+            {ERROR_MESSAGES.body}
           </Text>
 
           <View
@@ -70,22 +71,24 @@ export class ErrorBoundary extends Component<Props, State> {
             <Text
               style={{fontSize: 11, color: palette.inkSubtle, lineHeight: 16}}
               numberOfLines={4}>
-              {this.state.error?.message || 'Bilinmeyen hata'}
+              {this.state.error?.message || ERROR_MESSAGES.unknown}
             </Text>
           </View>
 
-          <Pressable
+          <Touchable
             onPress={this.handleReset}
-            style={({pressed}) => ({
+            accessibilityRole="button"
+            accessibilityLabel={ERROR_MESSAGES.retry}
+            style={{marginTop: 24}}
+            contentStyle={({pressed}) => ({
               backgroundColor: palette.accent,
               opacity: pressed ? 0.85 : 1,
               paddingVertical: 14,
               borderRadius: 12,
-              marginTop: 24,
               alignItems: 'center',
             })}>
-            <Text style={{fontSize: 15, color: palette.background}}>Tekrar dene</Text>
-          </Pressable>
+            <Text style={{fontSize: 15, color: palette.background}}>{ERROR_MESSAGES.retry}</Text>
+          </Touchable>
         </View>
       );
     }

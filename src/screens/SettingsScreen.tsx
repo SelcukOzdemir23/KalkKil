@@ -1,44 +1,31 @@
 import React, {useCallback, useState, ReactNode} from 'react';
-import {
-  View,
-  ScrollView,
-  Pressable,
-  Switch,
-  ActivityIndicator,
-} from 'react-native';
+import {View, ScrollView, Switch, ActivityIndicator} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {ChevronRight} from 'lucide-react-native';
 import {useAppContext} from '../context/AppContext';
-import {AlertModal} from '../components/AlertModal';
+import {AlertModal, type AlertKind} from '../components/AlertModal';
 import {Chip} from '../ui/Chip';
 import {Divider} from '../ui/Divider';
+import {Glyph} from '../ui/Glyph';
 import {Text} from '../ui/Text';
+import {Touchable} from '../ui/Touchable';
 import {useTheme} from '../theme/ThemeProvider';
+import {touchTarget} from '../theme/tokens';
 import {District} from '../data/districts';
 import {DistrictSuggestion} from '../domain/district-locate';
-import {ATTRIBUTION, displayName} from '../i18n/tr';
+import {ATTRIBUTION, COMMON, SETTINGS_MESSAGES as M, locationLabel} from '../i18n/tr';
 import {CalculatedNote, DistrictCandidates} from '../features/location/DistrictCandidates';
 import {detectDistrict, selectedDistrict} from '../services/location';
 import {
   requestNotificationPermission,
   sendTestNotification,
 } from '../services/notifications';
+import {getAppVersion} from '../services/widget';
 import {
   saveLocation,
   setLocationPermissionGranted,
   getLocationLabel,
   getLocation,
 } from '../services/storage';
-
-/** package.json ile tek kaynak; elle güncellenen sürüm numarası tutulmaz. */
-const {version: APP_VERSION} = require('../../package.json');
-
-const TIMING_OPTIONS = [
-  {label: 'Tam vaktinde', value: 0},
-  {label: '5 dk önce', value: 5},
-  {label: '15 dk önce', value: 15},
-  {label: '30 dk önce', value: 30},
-];
 
 // ─── Yerel düzen parçaları ────────────────────────────────────
 
@@ -47,7 +34,11 @@ function Section({title, children}: {title: string; children: ReactNode}) {
 
   return (
     <View style={{marginTop: spacing.xxl}}>
-      <Text variant="label" tone="muted" style={{marginBottom: spacing.xs}}>
+      <Text
+        variant="label"
+        tone="muted"
+        accessibilityRole="header"
+        style={{marginBottom: spacing.xs}}>
         {title}
       </Text>
       {children}
@@ -55,6 +46,7 @@ function Section({title, children}: {title: string; children: ReactNode}) {
   );
 }
 
+/** Satırın tamamı dokunulabilir; anahtar yalnızca durumu gösterir. */
 function SwitchRow({
   title,
   subtitle,
@@ -69,13 +61,19 @@ function SwitchRow({
   const {palette, spacing} = useTheme();
 
   return (
-    <View
-      style={{
+    <Touchable
+      onPress={onValueChange}
+      accessibilityRole="switch"
+      accessibilityLabel={title}
+      accessibilityHint={subtitle}
+      accessibilityState={{checked: value}}
+      contentStyle={({pressed}) => ({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
         paddingVertical: spacing.lg - 2,
-      }}>
+        opacity: pressed ? 0.6 : 1,
+      })}>
       <View style={{flex: 1}}>
         <Text variant="body">{title}</Text>
         {subtitle && (
@@ -87,10 +85,11 @@ function SwitchRow({
       <Switch
         value={value}
         onValueChange={onValueChange}
+        importantForAccessibility="no"
         trackColor={{false: palette.hairline, true: palette.accentSoft}}
         thumbColor={value ? palette.accent : palette.inkSubtle}
       />
-    </View>
+    </Touchable>
   );
 }
 
@@ -108,10 +107,14 @@ function ActionRow({
   const {palette, spacing} = useTheme();
 
   return (
-    <Pressable
+    <Touchable
       onPress={onPress}
       disabled={busy}
-      style={({pressed}) => ({
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={subtitle}
+      accessibilityState={{busy}}
+      contentStyle={({pressed}) => ({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
@@ -129,9 +132,9 @@ function ActionRow({
       {busy ? (
         <ActivityIndicator size="small" color={palette.accent} />
       ) : (
-        <ChevronRight size={16} color={palette.inkSubtle} />
+        <Glyph name="chevron" tone="muted" size={16} />
       )}
-    </Pressable>
+    </Touchable>
   );
 }
 
@@ -140,10 +143,13 @@ function InfoRow({label, value}: {label: string; value: string}) {
 
   return (
     <View
+      accessible
       style={{
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: spacing.sm,
         paddingVertical: spacing.md,
       }}>
       <Text variant="caption" tone="muted">
@@ -171,7 +177,7 @@ export function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const [locationLoading, setLocationLoading] = useState(false);
   const [testNotifLoading, setTestNotifLoading] = useState(false);
-  const locationLabel = getLocationLabel();
+  const currentLabel = getLocationLabel();
   const savedLocation = getLocation();
   const current = selectedDistrict();
   /** Yenile'nin emin olamadığı öneri; adaylar konum bölümünde gösterilir. */
@@ -181,10 +187,11 @@ export function SettingsScreen() {
     visible: boolean;
     title: string;
     message: string;
-  }>({visible: false, title: '', message: ''});
+    kind: AlertKind;
+  }>({visible: false, title: '', message: '', kind: 'info'});
 
-  const showAlert = useCallback((title: string, message: string) => {
-    setAlertState({visible: true, title, message});
+  const showAlert = useCallback((title: string, message: string, kind: AlertKind) => {
+    setAlertState({visible: true, title, message, kind});
   }, []);
 
   const hideAlert = useCallback(() => {
@@ -214,16 +221,12 @@ export function SettingsScreen() {
       const district = result.suggestion.district;
       applyDistrict(district);
       if (result.suggestion.certain) {
-        const name =
-          district.name === district.province
-            ? displayName(district.province)
-            : `${displayName(district.name)}, ${displayName(district.province)}`;
-        showAlert('Konum güncellendi', `Vakitler ${name} için yeniden hesaplandı.`);
+        showAlert(M.locationUpdated, M.locationUpdatedBody(locationLabel(district)), 'success');
       } else {
         setSuggestion(result.suggestion);
       }
     } else {
-      showAlert('Konum alınamadı', result.error);
+      showAlert(M.locationFailed, result.error, 'warning');
     }
     setLocationLoading(false);
   }, [applyDistrict, showAlert]);
@@ -232,16 +235,13 @@ export function SettingsScreen() {
     setTestNotifLoading(true);
     const granted = await requestNotificationPermission();
     if (!granted) {
-      showAlert(
-        'Bildirim izni yok',
-        'Test bildirimi için telefon ayarlarından uygulamaya bildirim izni verin.',
-      );
+      showAlert(M.testNoPermission, M.testNoPermissionBody, 'warning');
       setTestNotifLoading(false);
       return;
     }
 
     await sendTestNotification();
-    showAlert('Bildirim gönderildi', 'Bildirim çubuğunu kontrol edin.');
+    showAlert(M.testSent, M.testSentBody, 'success');
     setTestNotifLoading(false);
   }, [showAlert]);
 
@@ -249,10 +249,7 @@ export function SettingsScreen() {
     if (!notificationsEnabled) {
       const granted = await requestNotificationPermission();
       if (!granted) {
-        showAlert(
-          'Bildirim izni gerekli',
-          'Vakit bildirimleri için izin vermeniz gerekiyor.',
-        );
+        showAlert(M.permissionNeeded, M.permissionNeededBody, 'warning');
         return;
       }
     }
@@ -264,35 +261,40 @@ export function SettingsScreen() {
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + spacing.lg,
-          paddingBottom: insets.bottom + 96,
+          paddingBottom: insets.bottom + spacing.xxl,
           paddingHorizontal: 22,
         }}
         showsVerticalScrollIndicator={false}>
-        <Text variant="title">Ayarlar</Text>
+        <Text variant="title" accessibilityRole="header">
+          {M.title}
+        </Text>
 
-        <Section title="Konum">
+        <Section title={M.sectionLocation}>
           <View
             style={{
               flexDirection: 'row',
+              flexWrap: 'wrap',
               alignItems: 'center',
               gap: spacing.md,
               paddingVertical: spacing.lg - 2,
             }}>
-            <View style={{flex: 1}}>
-              <Text variant="body">{locationLabel}</Text>
+            <View style={{flex: 1, minWidth: 180}}>
+              <Text variant="body">{currentLabel}</Text>
               <Text variant="caption" tone="muted" style={{marginTop: 2}}>
-                {savedLocation
-                  ? 'Vakitler bu konuma göre hesaplanıyor'
-                  : 'Konum seçilmedi'}
+                {savedLocation ? M.locationActive : COMMON.noLocation}
               </Text>
               <CalculatedNote district={current} />
             </View>
 
-            <Pressable
+            <Touchable
               onPress={handleRefreshLocation}
               disabled={locationLoading}
-              style={({pressed}) => ({
-                paddingVertical: spacing.sm,
+              accessibilityRole="button"
+              accessibilityLabel={M.refresh}
+              accessibilityState={{busy: locationLoading}}
+              contentStyle={({pressed}) => ({
+                minHeight: touchTarget,
+                justifyContent: 'center',
                 paddingHorizontal: spacing.md,
                 borderRadius: radius.md,
                 borderWidth: 1,
@@ -303,10 +305,10 @@ export function SettingsScreen() {
                 <ActivityIndicator size="small" color={palette.accent} />
               ) : (
                 <Text variant="label" tone="accent">
-                  Yenile
+                  {M.refresh}
                 </Text>
               )}
-            </Pressable>
+            </Touchable>
           </View>
           <DistrictCandidates
             suggestion={suggestion}
@@ -315,10 +317,10 @@ export function SettingsScreen() {
           />
         </Section>
 
-        <Section title="Bildirimler">
+        <Section title={M.sectionNotifications}>
           <SwitchRow
-            title="Vakit bildirimleri"
-            subtitle="Ezan öncesi veya tam vaktinde hatırlatma"
+            title={M.notifications}
+            subtitle={M.notificationsHint}
             value={notificationsEnabled}
             onValueChange={handleToggleNotifications}
           />
@@ -328,10 +330,10 @@ export function SettingsScreen() {
               <Divider />
               <View style={{paddingVertical: spacing.lg - 2}}>
                 <Text variant="caption" tone="muted" style={{marginBottom: spacing.md}}>
-                  Ne kadar önce?
+                  {M.leadQuestion}
                 </Text>
                 <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm}}>
-                  {TIMING_OPTIONS.map(option => (
+                  {M.leadOptions.map(option => (
                     <Chip
                       key={option.value}
                       label={option.label}
@@ -346,8 +348,8 @@ export function SettingsScreen() {
 
           <Divider />
           <ActionRow
-            title="Test bildirimi gönder"
-            subtitle="Anında bir bildirim alıp deneyin"
+            title={M.testNotification}
+            subtitle={M.testNotificationHint}
             onPress={handleTestNotification}
             busy={testNotifLoading}
           />
@@ -356,8 +358,8 @@ export function SettingsScreen() {
             <>
               <Divider />
               <SwitchRow
-                title="Namazdayım modu"
-                subtitle="Vakit girdiğinde bildirimleri 15 dk susturur"
+                title={M.prayerMode}
+                subtitle={M.prayerModeHint}
                 value={prayerMode}
                 onValueChange={togglePrayerMode}
               />
@@ -365,10 +367,10 @@ export function SettingsScreen() {
           )}
         </Section>
 
-        <Section title="Hakkında">
-          <InfoRow label="Sürüm" value={APP_VERSION} />
+        <Section title={M.sectionAbout}>
+          <InfoRow label={M.version} value={getAppVersion()} />
           <Divider />
-          <InfoRow label="Hesaplama yöntemi" value="Diyanet" />
+          <InfoRow label={M.method} value={M.methodValue} />
           <Divider />
           <InfoRow label={ATTRIBUTION.mapDataLabel} value={ATTRIBUTION.mapDataValue} />
         </Section>
@@ -377,7 +379,7 @@ export function SettingsScreen() {
           variant="label"
           tone="muted"
           style={{textAlign: 'center', marginTop: spacing.xxxl}}>
-          Reklamsız · Konum cihazınızda kalır
+          {COMMON.footer}
         </Text>
       </ScrollView>
 
@@ -385,6 +387,7 @@ export function SettingsScreen() {
         visible={alertState.visible}
         title={alertState.title}
         message={alertState.message}
+        kind={alertState.kind}
         onClose={hideAlert}
       />
     </View>

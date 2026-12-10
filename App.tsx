@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {StatusBar, View, ActivityIndicator, Pressable} from 'react-native';
+import {StatusBar, View, ActivityIndicator} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {NavigationContainer} from '@react-navigation/native';
 import {
@@ -17,6 +17,8 @@ import {setupNotificationChannel} from './src/services/notifications';
 import {reconcileStoredDistrict} from './src/services/location';
 import {ThemeRoot, useTheme, lightPalette} from './src/theme';
 import {Text} from './src/ui/Text';
+import {Touchable} from './src/ui/Touchable';
+import {A11Y_MESSAGES, TAB_LABELS} from './src/i18n/tr';
 import {OnboardingScreen} from './src/features/onboarding/OnboardingScreen';
 
 const Tab = createBottomTabNavigator();
@@ -29,18 +31,13 @@ const Tab = createBottomTabNavigator();
  * ince bir vurgu çizgisi var. Sekme adları etiket ölçeğinde (mono, büyük harf),
  * yani aletin diğer etiketleriyle aynı dil.
  */
-const TAB_LABELS: Record<string, string> = {
-  Vakitler: 'Vakitler',
-  Kible: 'Kıble',
-  Ayarlar: 'Ayarlar',
-};
-
 function TabBar({state, navigation}: BottomTabBarProps) {
   const {palette} = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
     <View
+      accessibilityRole="tablist"
       style={{
         flexDirection: 'row',
         backgroundColor: palette.background,
@@ -53,11 +50,11 @@ function TabBar({state, navigation}: BottomTabBarProps) {
         const label = TAB_LABELS[route.name] ?? route.name;
 
         return (
-          <Pressable
+          <Touchable
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{selected: focused}}
-            accessibilityLabel={label}
+            accessibilityLabel={A11Y_MESSAGES.tab(label, focused)}
             onPress={() => {
               const event = navigation.emit({
                 type: 'tabPress',
@@ -68,8 +65,8 @@ function TabBar({state, navigation}: BottomTabBarProps) {
                 navigation.navigate(route.name);
               }
             }}
-            style={({pressed}) => ({
-              flex: 1,
+            style={{flex: 1}}
+            contentStyle={({pressed}) => ({
               paddingVertical: 16,
               alignItems: 'center',
               justifyContent: 'center',
@@ -88,7 +85,7 @@ function TabBar({state, navigation}: BottomTabBarProps) {
             <Text variant="label" tone={focused ? 'accent' : 'muted'}>
               {label}
             </Text>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

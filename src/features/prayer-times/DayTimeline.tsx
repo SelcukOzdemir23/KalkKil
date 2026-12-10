@@ -5,6 +5,7 @@ import {PRAYER_LABELS} from '../../i18n/tr';
 import {useTheme} from '../../theme/ThemeProvider';
 import {Text} from '../../ui/Text';
 import {formatTime} from '../../utils/format';
+import {ROW_TONE, rowLabel, rowState} from './rowState';
 
 interface DayTimelineProps {
   entries: PrayerEntry[];
@@ -81,6 +82,11 @@ export function DayTimeline({entries, kerahatWindows, now}: DayTimelineProps) {
     <View onLayout={onLayout} style={{height}}>
       {width > 0 && (
         <>
+          {/* Çizgi, çentik ve saat numaraları süs: ekran okuyucu yalnızca vakit satırlarını okur. */}
+          <View
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            style={{position: 'absolute', left: 0, right: 0, top: 0, bottom: 0}}>
           {/* Kerahat aralıkları — eksenin arkasında sakin bantlar */}
           {kerahatWindows.map(window => {
             const startY = at(((window.start.getTime() - first) / span) * SPAN_HEIGHT);
@@ -195,16 +201,20 @@ export function DayTimeline({entries, kerahatWindows, now}: DayTimelineProps) {
           />
           )}
 
+          </View>
+
           {/* Vakit düğümleri ve etiketleri */}
           {entries.map((entry, index) => {
             const y = at(ys[index]);
             const isNext = index === nextIndex;
+            const state = rowState(entry, isNext ? entry.key : null);
             // Düğümler kare: pusula/kadran diline, yuvarlak kart diline değil.
             const size = isNext ? 9 : 5;
 
             return (
               <View key={entry.key} pointerEvents="none">
                 <View
+                  importantForAccessibility="no"
                   style={{
                     position: 'absolute',
                     left: SPINE_X - size / 2,
@@ -220,6 +230,8 @@ export function DayTimeline({entries, kerahatWindows, now}: DayTimelineProps) {
                 />
 
                 <View
+                  accessible
+                  accessibilityLabel={rowLabel(entry, state)}
                   style={{
                     position: 'absolute',
                     left: LABEL_LEFT,
@@ -229,17 +241,13 @@ export function DayTimeline({entries, kerahatWindows, now}: DayTimelineProps) {
                     flexDirection: 'row',
                     alignItems: 'center',
                   }}>
-                  <Text
-                    variant="headline"
-                    tone={isNext || !entry.isPassed ? 'primary' : 'muted'}>
+                  <Text variant="headline" tone={ROW_TONE[state].name}>
                     {PRAYER_LABELS[entry.key]}
                   </Text>
 
                   <View style={{flex: 1}} />
 
-                  <Text
-                    variant="time"
-                    tone={isNext ? 'accent' : entry.isPassed ? 'muted' : 'primary'}>
+                  <Text variant="time" tone={ROW_TONE[state].time}>
                     {formatTime(entry.time)}
                   </Text>
                 </View>

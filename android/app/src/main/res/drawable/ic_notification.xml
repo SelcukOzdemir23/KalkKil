@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim küçük ikonu: işaretin beyaz silueti (Android yalnızca alfa kullanır). Kaynak: assets/brand/mark.svg, ölçüler specs/003-design-direction/contracts/mark.md. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Stilize "K" harfi - KalkKıl logosunu temsil eder -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M6,3h2.5v7.24L14.1,3H16l-5.66,7.33L16.5,21h-1.88l-5.12-7.41L8.5,14.3V21H6V3z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M13,3h2v18h-2zM7,3h6v1.5h-6zM9.5,6.3h3.5v1.5h-3.5zM7,9.6h6v1.5h-6zM9.5,12.9h3.5v1.5h-3.5zM7,16.2h6v1.5h-6zM9.5,19.5h3.5v1.5h-3.5zM11,13.95h6v6h-6z" />
 </vector>

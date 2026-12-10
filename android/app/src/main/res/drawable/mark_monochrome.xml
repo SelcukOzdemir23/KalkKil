@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tek renkli (themed) ikon katmanı: sistem yalnızca şekli kullanır. Kaynak: assets/brand/mark.svg, ölçüler specs/003-design-direction/contracts/mark.md. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path android:fillColor="#FF000000" android:pathData="M55.5,30h3v48h-3zM42,31h12v2h-12zM47,39.8h7v2h-7zM42,48.6h12v2h-12zM47,57.4h7v2h-7zM42,66.2h12v2h-12zM47,75h7v2h-7zM52,62.2h10v10h-10z" />
+</vector>

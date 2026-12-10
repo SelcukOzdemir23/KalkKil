@@ -55,3 +55,6 @@ yarn-error.log
 
 # Eski JS paketi APK'ya karışmasın: release kendi paketini build/ altında üretir.
 android/app/src/main/assets/index.android.bundle
+
+# React Native bundler output copied into res/ by a manual bundle step
+android/app/src/main/res/drawable-*/node_modules_*

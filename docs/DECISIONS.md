@@ -276,3 +276,33 @@ yayımlamıyor" notunu gösteriyor.
 Release APK: 49 797 541 → 50 522 473 bayt (+0,69 MB; JS bundle 2,79 → 3,77 MB),
 sınır 2 MB. Öneri süresi (emülatör, soğuk açılış, 10 ölçüm): medyan 116,5 ms, bunun
 ~25 ms'i ilçe bulma (`specs/002-location-qibla-accuracy/checklists/device-validation.md` satır 10).
+
+## 12. İşaret, splash ve tema (2026-12-10)
+
+**Bağlam.** Uygulama ikonu PNG'lerden ve hazır bir ikon kütüphanesinden
+(lucide) oluşuyordu. Splash ve widget sistemin gece modunu izliyordu, uygulama
+ise güneşe göre tema değiştiriyordu; ikisi ayrıştığında yanlış renkte bir kare
+görünüyordu (spec 003).
+
+**Karar.**
+
+- **Yalnızca vektör.** İşaret "Gün Çizgisi": dikey bir çizgi, altı çentik ve
+  Akşam'da kare bir düğüm. Başlatıcı, tema ikonu katmanı, splash, bildirim ve
+  widget aynı çizimden türetilen vector drawable'lar. Ekranlardaki ikonlar
+  projenin kendi glif seti (`src/ui/Glyph.tsx`). lucide kaldırıldı (anayasa V).
+- **Güneşe göre splash ve widget.** Yerel taraf temayı `ThemeClock` ile widget'ın
+  7 günlük vakit planından okur: en yakın Güneş/Akşam geçişi karar verir.
+  Uygulamanın JS teması da artık astronomik gün batımında değil, Akşam
+  vaktinde geçiyor. İkisi aynı veriden okuduğu için ayrışmıyorlar; yeni bir
+  depolama anahtarı yok.
+- **Kalan durum.** API 31–32'de sistem splash'ının ilk karesi sistemin gece
+  modunu izler, çünkü `setSplashScreenTheme` API 33'te geldi.
+- **Ekran kuralları kaynakta denetlenir.** `__tests__/source/ui-rules.test.ts`
+  şunlara izin vermez:
+  - JSX'te düz metin;
+  - görünen prop'larda sabit metin;
+  - `src/ui/` dışında `Pressable`;
+  - lucide.
+
+  İzin listesi boş ve yalnızca küçülebilir.
+

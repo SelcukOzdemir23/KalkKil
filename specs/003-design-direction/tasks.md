@@ -287,17 +287,18 @@ version from the build, landscape qibla, distinct onboarding rows.
 
 ## Phase 6: Polish & cross-cutting
 
-- [ ] T050 [P] Update the `README.md` screenshots and icon reference to the new mark, and the
+- [X] T050 [P] Update the `README.md` screenshots and icon reference to the new mark, and the
   palette table in `docs/DESIGN.md` if T007 changed a colour.
-- [ ] T051 [P] Add `docs/DECISIONS.md` "## 12. İşaret ve splash teması", covering:
+- [X] T051 [P] Add `docs/DECISIONS.md` "## 12. İşaret ve splash teması", covering:
   - vector-only icons
   - sun-based splash and widget via `ThemeClock`
   - the API 31–32 residual
-- [ ] T052 [P] Update `CHANGELOG.md` (Eklendi/Değişti/Kaldırıldı: lucide, old icons) and the
+- [X] T052 [P] Update `CHANGELOG.md` (Eklendi/Değişti/Kaldırıldı: lucide, old icons) and the
   003 row in `docs/ROADMAP.md`.
-- [ ] T053 Run the merge checks: `npm ci`, `npm run typecheck`, `npm run lint -- --quiet`,
+- [X] T053 Run the merge checks: `npm ci`, `npm run typecheck`, `npm run lint -- --quiet`,
   `npm test`, `./gradlew assembleDebug`, `npm run verify:privacy`. Record the release APK size
   before and after.
+  2026-12-10: all green; release APK 50 522 473 → 49 186 530 bytes (−1.34 MB).
 - [ ] T054 Push the branch, open a PR, and get the owner's approval before merging to `main`.
 
 ## Dependencies & Execution Order

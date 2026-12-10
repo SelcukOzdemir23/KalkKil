@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import {View} from 'react-native';
 
 import {District} from '../../data/districts';
 import {DistrictSuggestion} from '../../domain/district-locate';
@@ -7,8 +7,7 @@ import {DISTRICT_MESSAGES, displayName} from '../../i18n/tr';
 import {useTheme} from '../../theme/ThemeProvider';
 import {Divider} from '../../ui/Divider';
 import {Text} from '../../ui/Text';
-
-const MIN_TOUCH = 48;
+import {Touchable} from '../../ui/Touchable';
 
 const HINTS: Record<NonNullable<DistrictSuggestion['reason']>, string> = {
   border: DISTRICT_MESSAGES.uncertainBorder,
@@ -52,21 +51,17 @@ export function DistrictCandidates({
           const active = sameDistrict(selected, district);
           return (
             <View key={`${district.province}/${district.name}`}>
-              <Pressable
+              <Touchable
                 accessibilityRole="radio"
                 accessibilityState={{selected: active}}
                 onPress={() => onChoose(district)}
-                style={({pressed}) => ({
-                  minHeight: MIN_TOUCH,
-                  justifyContent: 'center',
-                  opacity: pressed ? 0.6 : 1,
-                })}>
+                contentStyle={({pressed}) => ({opacity: pressed ? 0.6 : 1})}>
                 <Text variant="body" tone={active ? 'accent' : 'primary'}>
                   {district.name === district.province
                     ? `${displayName(district.province)} · ${DISTRICT_MESSAGES.provinceCentre}`
                     : `${displayName(district.name)}, ${displayName(district.province)}`}
                 </Text>
-              </Pressable>
+              </Touchable>
               <Divider />
             </View>
           );
@@ -119,30 +114,22 @@ export function TravelBanner({
       }}>
       <Text variant="body">{DISTRICT_MESSAGES.travelSeen(district)}</Text>
       <View style={{flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.lg}}>
-        <Pressable
+        <Touchable
           accessibilityRole="button"
           onPress={onDismiss}
-          style={({pressed}) => ({
-            minHeight: MIN_TOUCH,
-            justifyContent: 'center',
-            opacity: pressed ? 0.6 : 1,
-          })}>
+          contentStyle={({pressed}) => ({opacity: pressed ? 0.6 : 1})}>
           <Text variant="label" tone="muted">
             {DISTRICT_MESSAGES.travelDismiss}
           </Text>
-        </Pressable>
-        <Pressable
+        </Touchable>
+        <Touchable
           accessibilityRole="button"
           onPress={onChange}
-          style={({pressed}) => ({
-            minHeight: MIN_TOUCH,
-            justifyContent: 'center',
-            opacity: pressed ? 0.6 : 1,
-          })}>
+          contentStyle={({pressed}) => ({opacity: pressed ? 0.6 : 1})}>
           <Text variant="label" tone="accent">
             {DISTRICT_MESSAGES.travelChange}
           </Text>
-        </Pressable>
+        </Touchable>
       </View>
     </View>
   );

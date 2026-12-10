@@ -175,7 +175,7 @@ version from the build, landscape qibla, distinct onboarding rows.
 
 ### Phase B part (after T030)
 
-- [ ] T030 [US2] **Gate (B):**
+- [X] T030 [US2] **Gate (B):**
   1. Wait for the 002 PR to merge into `main`.
   2. Rebase `003-design-direction` on `main`.
   3. Run `npm ci && npm run typecheck && npm test` green.

@@ -29,7 +29,7 @@ Known gaps against the constitution (2026-12-09):
 | 001 | Privacy proof and free dependencies: no `INTERNET` in release (CI check), location without Play Services, approximate location accepted, remove `ios/` | Merged (PR #2); phone rows 4 and 7 open (`specs/001-privacy-proof/checklists/device-validation.md`) |
 | 002 | Location and qibla accuracy: containing district from OSM boundaries, uncertainty and candidates, fresh "Yenile", travel banner; own-location times for the 208 districts Diyanet does not publish (constitution v1.1.0); tilt-compensated true-north qibla | Implemented on `002-location-qibla-accuracy`; phone rows open (`specs/002-location-qibla-accuracy/checklists/device-validation.md`) |
 | 003 | Design direction: a design language of its own — app icon and logo, project glyphs instead of stock icons, `DESIGN.md` revision, screen-by-screen polish, accessibility pass | Implemented on `003-design-direction`; TalkBack and the 5-person test are for the owner's phone |
-| 004 | Onboarding that earns trust: permission explanations, readiness status with manufacturer guidance, test notification | Planned |
+| 004 | Onboarding that earns trust: permission explanations, readiness status with manufacturer guidance, test notification | Done |
 | 005 | Prayer times in the notification panel: optional ongoing notification with a live countdown and the day's times, no foreground service | Planned |
 | 006 | Release v1.5: GitHub page (README, repo metadata, project site), screenshots, release notes, signed APK | Planned |
 

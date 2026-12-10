@@ -13,6 +13,7 @@ import {
   DISTRICT_MESSAGES,
   ONBOARDING_MESSAGES,
   ONBOARDING_TEXT as T,
+  PERMISSION_MESSAGES,
   PRAYER_LABELS,
   displayName,
   locationLabel,
@@ -158,8 +159,10 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
           style={{marginTop: spacing.md, maxWidth: 320}}>
           {T.question}
         </Text>
+        {/* Konum diyaloğu açılışta hemen çıkar; neden istendiğini söyleyen cümle
+            diyaloğun üstünde kalan bu alanda durur (FR-001). */}
         <Text variant="caption" tone="muted" style={{marginTop: spacing.sm}}>
-          {ONBOARDING_MESSAGES.intro}
+          {phase === 'detecting' ? PERMISSION_MESSAGES.location : ONBOARDING_MESSAGES.intro}
         </Text>
 
         <Divider style={{marginTop: spacing.xl}} />
@@ -344,7 +347,7 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
         <Touchable
           accessibilityRole="switch"
           accessibilityLabel={T.notify}
-          accessibilityHint={T.notifyHint}
+          accessibilityHint={PERMISSION_MESSAGES.notifications}
           accessibilityState={{checked: notifications}}
           onPress={() => setNotifications(v => !v)}
           contentStyle={{
@@ -356,7 +359,7 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
           <View style={{flex: 1}}>
             <Text variant="body">{T.notify}</Text>
             <Text variant="caption" tone="muted" style={{marginTop: 2}}>
-              {T.notifyHint}
+              {PERMISSION_MESSAGES.notifications}
             </Text>
           </View>
           <Switch

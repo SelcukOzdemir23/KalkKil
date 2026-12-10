@@ -154,13 +154,6 @@ export const SETTINGS_MESSAGES = {
     {label: '15 dk önce', value: 15},
     {label: '30 dk önce', value: 30},
   ],
-  testNotification: 'Test bildirimi gönder',
-  testNotificationHint: 'Anında bir bildirim alıp deneyin',
-  testNoPermission: 'Bildirim izni yok',
-  testNoPermissionBody:
-    'Test bildirimi için telefon ayarlarından uygulamaya bildirim izni verin.',
-  testSent: 'Bildirim gönderildi',
-  testSentBody: 'Bildirim çubuğunu kontrol edin.',
   permissionNeeded: 'Bildirim izni gerekli',
   permissionNeededBody: 'Vakit bildirimleri için izin vermeniz gerekiyor.',
   prayerMode: 'Namazdayım modu',
@@ -179,7 +172,6 @@ export const ONBOARDING_TEXT = {
   notFound: 'Konum bulunamadı — ilçenizi arayarak seçin.',
   searchPlaceholder: 'İlçe ara (ör. Kadıköy)',
   notify: 'Vakitten önce bildir',
-  notifyHint: 'İstediğiniz zaman kapatabilirsiniz',
   start: 'Başla',
 } as const;
 
@@ -192,10 +184,114 @@ export const ERROR_MESSAGES = {
 
 export const NOTIFICATION_MESSAGES = {
   channel: 'KalkKıl Vakitleri',
-  testTitle: 'KalkKıl Test',
-  testBody: 'Bildirimler sorunsuz çalışıyor!',
   started: (prayer: string) => `${prayer} vakti girdi`,
   before: (prayer: string, minutes: number) => `${prayer} vaktine ${minutes} dk kaldı`,
+} as const;
+
+// ─── Hatırlatma hazırlığı (spec 004) ───
+
+/** Sistem izin diyaloğundan önce gösterilen tek cümle (FR-001). */
+export const PERMISSION_MESSAGES = {
+  location:
+    'Konum yalnızca en yakın ilçeyi bulmak için istenir ve cihazınızdan çıkmaz. İzin vermezseniz ilçeyi kendiniz seçersiniz.',
+  notifications:
+    'Vakit hatırlatmaları için bildirim izni istenir. Her şey cihazınızda kurulur; izin vermeseniz de vakitleri görürsünüz.',
+} as const;
+
+export type ReadinessMessageId = 'notifications' | 'channel' | 'exactAlarm' | 'battery' | 'maker';
+export type MakerMessageFamily = 'xiaomi' | 'samsung' | 'huawei' | 'oppo' | 'vivo' | 'oneplus';
+
+export const READINESS_MESSAGES = {
+  title: 'Hatırlatmalar hazır mı?',
+  settingsRow: 'Hatırlatmalar hazır mı?',
+  close: 'Kapat',
+  summaryReady: 'Hatırlatmalar zamanında gelecek.',
+  summaryCheck: 'Hazır görünüyor; telefonunuzun ayarını bir kez kontrol edin.',
+  summaryNotReady: (count: number) =>
+    count === 1 ? '1 ayar hatırlatmaları engelleyebilir.' : `${count} ayar hatırlatmaları engelleyebilir.`,
+  disabledTitle: 'Bildirimler kapalı',
+  disabledBody: 'Vakit hatırlatmaları kapalı. Açarsanız hazır olup olmadığını burada görürsünüz.',
+  disabledAction: 'Bildirimleri aç',
+  items: {
+    notifications: {
+      title: 'Bildirim izni',
+      reason: 'İzin olmadan hiçbir hatırlatma görünmez.',
+    },
+    channel: {
+      title: 'Vakit bildirimleri kanalı',
+      reason: 'Vakit bildirimleri telefon ayarlarında kapatılmış.',
+    },
+    exactAlarm: {
+      title: 'Tam zamanlı alarm',
+      reason: 'İzin olmadan hatırlatma birkaç dakika gecikebilir.',
+    },
+    battery: {
+      title: 'Pil optimizasyonu',
+      reason: 'Telefon uyurken hatırlatma geç gelebilir veya hiç gelmeyebilir.',
+    },
+    maker: {
+      title: 'Telefonun arka plan ayarı',
+      reason: 'Bu marka uygulamaları arka planda kapatabilir.',
+    },
+  } satisfies Record<ReadinessMessageId, {title: string; reason: string}>,
+  state: {
+    ready: 'hazır',
+    notReady: 'hazır değil',
+    check: 'kontrol edin',
+    notApplicable: 'gerekmiyor',
+  },
+  fix: {
+    requestNotifications: 'İzin ver',
+    openNotificationSettings: 'Ayarları aç',
+    openChannelSettings: 'Ayarları aç',
+    openAlarmSettings: 'İzin ver',
+    requestBatteryExemption: 'Kısıtlamayı kaldır',
+    openMakerSettings: 'Ayarı aç',
+  },
+  makerDone: 'Yaptım',
+  makerSteps: {
+    xiaomi: [
+      'Açılan ekranda KalkKıl için "Otomatik başlat"ı açın.',
+      'Pil tasarrufunda KalkKıl\'ı "Kısıtlama yok" yapın.',
+      'Son uygulamalarda KalkKıl\'ı aşağı çekip kilitleyin.',
+    ],
+    samsung: [
+      'Pil ekranında "Arka plan kullanım sınırları"nı açın.',
+      'KalkKıl "Uyuyan uygulamalar" listesindeyse çıkarın.',
+      'İsterseniz "Hiç uyumayan uygulamalar"a ekleyin.',
+    ],
+    huawei: [
+      'Uygulama başlatma ekranında KalkKıl\'ı bulun.',
+      'Otomatik yönetimi kapatın; otomatik başlatma ve arka planda çalışmayı açın.',
+    ],
+    oppo: [
+      'Açılan ekranda KalkKıl için otomatik başlatmayı açın.',
+      'Pil ayarlarında KalkKıl\'ın arka planda çalışmasına izin verin.',
+    ],
+    vivo: [
+      'Arka planda başlatma listesinde KalkKıl\'ı açın.',
+      'Pil ayarlarında "Yüksek arka plan güç tüketimi"ne izin verin.',
+    ],
+    oneplus: [
+      'Açılan listede KalkKıl\'ın başlatılmasına izin verin.',
+      'Pil optimizasyonunda KalkKıl\'ı "Optimize etme" yapın.',
+    ],
+  } satisfies Record<MakerMessageFamily, string[]>,
+  notice: 'Hatırlatmalar gelmeyebilir. Bakmak için dokunun.',
+  noticeClose: 'Notu kapat',
+  testTitle: 'Deneyin',
+  testBody: 'Gerçek bir bildirim gönderip telefonunuzda nasıl göründüğüne bakın.',
+  testNow: 'Şimdi',
+  testLater: '1 dakika sonra',
+  testPending: (time: string) =>
+    `Test bildirimi kuruldu, saat ${time}. Ekranı kapatıp bekleyebilirsiniz.`,
+  testMissed: (time: string) =>
+    `Saat ${time} testi geldiyse hatırlatmalar hazır. Gelmediyse yukarıdaki maddelere bakın.`,
+  testNeedsPermission: 'Önce bildirim izni verin.',
+  testNotificationTitle: 'KalkKıl deneme',
+  testNotificationBody: 'Bu bildirimi görüyorsanız hatırlatmalar size ulaşıyor.',
+  testScheduledBody: 'Zamanlı deneme: vakit hatırlatmaları da böyle gelecek.',
+  a11yItem: (title: string, state: string) => `${title}, ${state}`,
 } as const;
 
 // ─── Ekran okuyucu (spec 003, FR-011) ───

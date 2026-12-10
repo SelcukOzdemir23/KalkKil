@@ -7,10 +7,18 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
 kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
-(specs/003-design-direction).
+(specs/003-design-direction). Gelen hatırlatmalar (specs/004-trusted-onboarding).
 
 ### Eklendi
 
+- **Hatırlatmalar hazır mı?** Ayarlar'daki yeni satır, hatırlatmaların gelip
+  gelmeyeceğini kısa bir listeyle gösterir: bildirim izni, kanal, tam zamanlı
+  alarm, pil optimizasyonu ve telefon markasının arka plan ayarı. Her eksik
+  madde tek dokunuşla ilgili sistem ekranını açar. Bir madde eksikse Ana ekranda
+  kapatılabilir bir not çıkar. Buradan gerçek bir bildirim şimdi ya da bir
+  dakika sonra denenebilir.
+- **İzin açıklamaları.** Konum ve bildirim izninden önce neden istendiğini ve
+  verinin cihazda kaldığını söyleyen tek bir cümle.
 - **Bulunduğunuz ilçe, ilçe sınırlarıyla.** Öneri artık en yakın referans
   noktası değil, içinde bulunduğunuz ilçe (OpenStreetMap sınırları, cihazda).
   Üsküdar'da "İstanbul" yerine Üsküdar. Sınıra yakınken, yaklaşık konum izninde

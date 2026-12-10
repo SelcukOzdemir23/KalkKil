@@ -17,9 +17,9 @@ import {formatTime} from '../utils/format';
 import {getNotificationTiming, getPrayerNotificationEnabled} from './storage';
 import {getUpcomingDays} from './upcoming-days';
 
-const CHANNEL_ID = 'prayer-times-channel';
+export const CHANNEL_ID = 'prayer-times-channel';
 /** Durum çubuğu ikonu: KalkKıl işaretinin beyaz silueti (res/drawable/ic_notification.xml). */
-const SMALL_ICON = 'ic_notification';
+export const SMALL_ICON = 'ic_notification';
 
 /**
  * Kaç gün ileriye bildirim kurulur.
@@ -41,11 +41,17 @@ export async function setupNotificationChannel(): Promise<void> {
   }
 }
 
+/** Hazırlık testinin kimlikleri; vakitler yeniden kurulurken silinmez (spec 004). */
+export const READINESS_TEST_IDS = ['readiness-test', 'readiness-test-now'];
+
 export async function cancelAllNotifications(): Promise<void> {
-  // Sadece planlanmış vakit bildirimlerini iptal et.
-  // cancelAllNotifications() kalıcı foreground notification'ı da silebildiği için
-  // widget/bildirim çubuğu deneyimini bozuyordu.
-  await notifee.cancelTriggerNotifications();
+  // Sadece planlanmış vakit bildirimlerini iptal et. Bekleyen hazırlık testi
+  // korunur; kullanıcı bir dakika içinde ayar değiştirse de test gelir.
+  const ids = await notifee.getTriggerNotificationIds();
+  const prayerIds = ids.filter(id => !READINESS_TEST_IDS.includes(id));
+  if (prayerIds.length > 0) {
+    await notifee.cancelTriggerNotifications(prayerIds);
+  }
 }
 
 function readEnabledMap(): Record<PrayerKey, boolean> {
@@ -110,20 +116,6 @@ export async function schedulePrayerNotifications(
   }
 }
 
-
-export async function sendTestNotification(): Promise<void> {
-  await setupNotificationChannel();
-  await notifee.displayNotification({
-    title: NOTIFICATION_MESSAGES.testTitle,
-    body: NOTIFICATION_MESSAGES.testBody,
-    android: {
-      channelId: CHANNEL_ID,
-      smallIcon: SMALL_ICON,
-      importance: AndroidImportance.HIGH,
-      pressAction: {id: 'default'},
-    },
-  });
-}
 
 export async function requestNotificationPermission(): Promise<boolean> {
   const settings = await notifee.requestPermission();

@@ -14,6 +14,11 @@ import {findActiveKerahat, isSameDay} from '../domain/prayer';
 import {COMMON, HOME_MESSAGES, KERAHAT_LABELS, PRAYER_LABELS} from '../i18n/tr';
 import {useTheme} from '../theme/ThemeProvider';
 import {Text} from '../ui/Text';
+import {useReadiness} from '../hooks/useReadiness';
+import {shouldShowHomeNotice} from '../domain/readiness';
+import {ReadinessNotice} from '../features/readiness/ReadinessNotice';
+import {ReadinessScreen} from '../features/readiness/ReadinessScreen';
+import {getNoticeDismissedAt, setNoticeDismissedAt} from '../services/storage';
 import {
   schedulePrayerNotifications,
   cancelAllNotifications,
@@ -58,6 +63,17 @@ export function HomeScreen() {
   const [locationInfo, setLocationInfo] = useState<string | null>(null);
   /** Kullanıcı başka bir ilçede görünüyorsa o ilçe (FR-004a). */
   const [travel, setTravel] = useState<District | null>(null);
+  const readiness = useReadiness();
+  const [readinessOpen, setReadinessOpen] = useState(false);
+  const [noticeDismissedAt, setNoticeDismissed] = useState(getNoticeDismissedAt);
+  const showNotice =
+    readiness.items !== null &&
+    shouldShowHomeNotice(readiness.items, notificationsEnabled, noticeDismissedAt, Date.now());
+  const dismissNotice = useCallback(() => {
+    const at = Date.now();
+    setNoticeDismissedAt(at);
+    setNoticeDismissed(at);
+  }, []);
   const [current, setCurrent] = useState<District | undefined>(selectedDistrict);
   const [alertState, setAlertState] = useState<{
     visible: boolean;
@@ -271,6 +287,10 @@ export function HomeScreen() {
           />
         ) : null}
 
+        {showNotice && !travel ? (
+          <ReadinessNotice onOpen={() => setReadinessOpen(true)} onDismiss={dismissNotice} />
+        ) : null}
+
         {error ? (
           <Text variant="caption" tone="accent" style={{marginTop: spacing.lg}}>
             {error}
@@ -323,6 +343,14 @@ export function HomeScreen() {
         message={alertState.message}
         kind={alertState.kind}
         onClose={hideAlert}
+      />
+
+      <ReadinessScreen
+        visible={readinessOpen}
+        onClose={() => {
+          setReadinessOpen(false);
+          readiness.refresh();
+        }}
       />
     </View>
   );

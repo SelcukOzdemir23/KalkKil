@@ -306,3 +306,34 @@ görünüyordu (spec 003).
 
   İzin listesi boş ve yalnızca küçülebilir.
 
+## 13. Hatırlatma hazırlığı (2026-12-10)
+
+**Bağlam.** Vakit uygulaması ancak hatırlatma gerçekten geldiğinde işe yarar.
+Bildirim izni açıklamasız isteniyordu. İzin, kapatılmış kanal, tam zamanlı alarm,
+pil optimizasyonu ya da üreticinin arka plan kısıtı hatırlatmayı sessizce
+düşürebiliyordu; bunu gösteren hiçbir yer yoktu (spec 004).
+
+**Karar.**
+
+- **Tek liste, iki giriş.** "Hatırlatmalar hazır mı?" tam ekran bir görünüm.
+  Ayarlar'dan açılır; bir madde hazır değilse Ana ekranda kapatılabilir bir not
+  da açar (7 gün). Durumu notifee ve küçük bir Kotlin modülü (`Readiness`) okur.
+  Kurallar saf ve testli (`src/domain/readiness.ts`). Sistem ayarlarından
+  dönünce liste yeniden okunur.
+- **Pil muafiyeti doğrudan istenir.** `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
+  tek dokunuşla sistem diyaloğunu açar. Play bu izni yalnızca belirli uygulama
+  türlerine verir; KalkKıl mağaza dışı APK olarak dağıtıldığı için bu kural
+  geçerli değil. Diyalog açılmazsa liste ekranına, o da yoksa uygulama
+  ayrıntılarına düşülür.
+- **Üretici maddesi "kontrol edin" olarak kalır.** Xiaomi, Samsung, Huawei,
+  Oppo/Realme, Vivo ve OnePlus'ın arka plan ayarını okuyan bir API yok. Madde,
+  kullanıcı "Yaptım" diyene kadar uyarı değil hatırlatma olarak durur ve Ana
+  ekran notunu tek başına tetiklemez. Ekranlar bilinen bileşen adlarıyla en iyi
+  çabayla açılır; `<queries>` eklenmez.
+- **Gerçek deneme.** "Şimdi" anında bildirim gösterir; "1 dakika sonra" vakit
+  hatırlatmalarıyla aynı yoldan (AlarmManager, tam zamanlı, uykuda da) kurulur.
+  Vakitler yeniden kurulurken bekleyen deneme silinmez.
+
+**Ölçüm.** API 34 emülatörü, ekran kapalı: 1 dakikalık deneme zamanında geldi.
+İzin ve pil diyaloğundan dönünce liste kendiliğinden güncellendi.
+

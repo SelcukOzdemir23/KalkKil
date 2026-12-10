@@ -12,13 +12,18 @@ import {useTheme} from '../theme/ThemeProvider';
 import {touchTarget} from '../theme/tokens';
 import {District} from '../data/districts';
 import {DistrictSuggestion} from '../domain/district-locate';
-import {ATTRIBUTION, COMMON, SETTINGS_MESSAGES as M, locationLabel} from '../i18n/tr';
+import {
+  ATTRIBUTION,
+  COMMON,
+  READINESS_MESSAGES,
+  SETTINGS_MESSAGES as M,
+  locationLabel,
+} from '../i18n/tr';
 import {CalculatedNote, DistrictCandidates} from '../features/location/DistrictCandidates';
 import {detectDistrict, selectedDistrict} from '../services/location';
-import {
-  requestNotificationPermission,
-  sendTestNotification,
-} from '../services/notifications';
+import {requestNotificationPermission} from '../services/notifications';
+import {useReadiness} from '../hooks/useReadiness';
+import {ReadinessScreen, summaryLine} from '../features/readiness/ReadinessScreen';
 import {getAppVersion} from '../services/widget';
 import {
   saveLocation,
@@ -176,7 +181,8 @@ export function SettingsScreen() {
   const {palette, spacing, radius} = useTheme();
   const insets = useSafeAreaInsets();
   const [locationLoading, setLocationLoading] = useState(false);
-  const [testNotifLoading, setTestNotifLoading] = useState(false);
+  const readiness = useReadiness();
+  const [readinessOpen, setReadinessOpen] = useState(false);
   const currentLabel = getLocationLabel();
   const savedLocation = getLocation();
   const current = selectedDistrict();
@@ -230,20 +236,6 @@ export function SettingsScreen() {
     }
     setLocationLoading(false);
   }, [applyDistrict, showAlert]);
-
-  const handleTestNotification = useCallback(async () => {
-    setTestNotifLoading(true);
-    const granted = await requestNotificationPermission();
-    if (!granted) {
-      showAlert(M.testNoPermission, M.testNoPermissionBody, 'warning');
-      setTestNotifLoading(false);
-      return;
-    }
-
-    await sendTestNotification();
-    showAlert(M.testSent, M.testSentBody, 'success');
-    setTestNotifLoading(false);
-  }, [showAlert]);
 
   const handleToggleNotifications = useCallback(async () => {
     if (!notificationsEnabled) {
@@ -348,10 +340,15 @@ export function SettingsScreen() {
 
           <Divider />
           <ActionRow
-            title={M.testNotification}
-            subtitle={M.testNotificationHint}
-            onPress={handleTestNotification}
-            busy={testNotifLoading}
+            title={READINESS_MESSAGES.settingsRow}
+            subtitle={
+              !notificationsEnabled
+                ? READINESS_MESSAGES.disabledTitle
+                : readiness.summary
+                ? summaryLine(readiness.summary)
+                : undefined
+            }
+            onPress={() => setReadinessOpen(true)}
           />
 
           {notificationsEnabled && (
@@ -389,6 +386,14 @@ export function SettingsScreen() {
         message={alertState.message}
         kind={alertState.kind}
         onClose={hideAlert}
+      />
+
+      <ReadinessScreen
+        visible={readinessOpen}
+        onClose={() => {
+          setReadinessOpen(false);
+          readiness.refresh();
+        }}
       />
     </View>
   );

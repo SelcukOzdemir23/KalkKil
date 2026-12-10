@@ -1,7 +1,8 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {View, TextInput, ScrollView, Switch, ActivityIndicator} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {District, searchDistricts} from '../../data/districts';
+import {District} from '../../data/districts';
+import {searchDistrictsWithAliases} from '../../domain/district-search';
 import {
   buildEntries,
   calculateDailyTimes,
@@ -67,7 +68,7 @@ export function OnboardingScreen({onFinish}: OnboardingScreenProps) {
   /** Kullanıcı elle seçime geçtiyse GPS sonucu artık uygulanmaz. */
   const userChose = useRef(false);
 
-  const results = searchDistricts(query, 12);
+  const results = searchDistrictsWithAliases(query, 12);
 
   /** Seçilen ilçenin bugünkü vakitleri — onboarding'in "kanıt" bölümü. */
   const entries = useMemo(() => {

@@ -162,7 +162,61 @@ function readDistricts() {
       });
     }
   });
-  return {lines, entries};
+  // Önceki çalıştırmaların kopya → asıl tablosu (kopyalar silindiği için yeniden türetilemez).
+  const aliases = {};
+  let inAliases = false;
+  for (const line of lines) {
+    if (line.startsWith('export const DISTRICT_ALIASES')) {
+      inAliases = true;
+    } else if (inAliases && line.startsWith('};')) {
+      inAliases = false;
+    } else if (inAliases) {
+      const m = /^ {2}'([^']+)': '([^']+)',$/.exec(line);
+      if (m) {
+        aliases[m[1]] = m[2];
+      }
+    }
+  }
+  return {lines, entries, aliases};
+}
+
+/**
+ * Kopya kayıtları listeden çıkarır ve `DISTRICT_ALIASES` tablosunu yazar.
+ * Kayıtlı bir seçim ya da arama kopyanın adıyla gelirse uygulama asıl kayda gider.
+ */
+function writeDistrictsWithoutDuplicates(lines, removeLines, aliases) {
+  const kept = lines.filter((_, index) => !removeLines.has(index));
+  const withoutBlock = [];
+  let skipping = false;
+  for (const line of kept) {
+    if (line.startsWith('/** Kopya kayıt → asıl kayıt')) {
+      skipping = true;
+      if (withoutBlock[withoutBlock.length - 1] === '') {
+        withoutBlock.pop();
+      }
+    }
+    if (!skipping) {
+      withoutBlock.push(line);
+    }
+    if (skipping && line.startsWith('};')) {
+      skipping = false;
+    }
+  }
+  const end = withoutBlock.indexOf('];');
+  const block = [
+    '',
+    '/** Kopya kayıt → asıl kayıt ("İL/İLÇE"). tools/build-boundaries.mjs üretir; bkz. DECISIONS §11. */',
+    'export const DISTRICT_ALIASES: Record<string, string> = {',
+    ...Object.keys(aliases)
+      .sort((a, b) => a.localeCompare(b, 'tr'))
+      .map(k => `  '${k}': '${aliases[k]}',`),
+    '};',
+  ];
+  withoutBlock.splice(end + 1, 0, ...block);
+  const count = withoutBlock.filter(line => LINE.test(line)).length;
+  return withoutBlock
+    .join('\n')
+    .replace(/ \* Toplam \d+ ilçe\./, ` * Toplam ${count} ilçe.`);
 }
 
 // ─── Geometri ───
@@ -347,9 +401,10 @@ const round4 = v => Math.round(v * 1e4) / 1e4;
 // ─── Ana akış ───
 
 async function main() {
-  const {lines, entries} = readDistricts();
-  if (entries.length !== 1076) {
-    throw new Error(`districts.ts okunamadı: ${entries.length} kayıt`);
+  const {lines, entries, aliases} = readDistricts();
+  // build-districts.mjs 1076 kayıt üretir; önceki çalıştırma kopyaları çıkardıysa tablodadırlar.
+  if (entries.length + Object.keys(aliases).length !== 1076) {
+    throw new Error(`districts.ts okunamadı: ${entries.length} kayıt + ${Object.keys(aliases).length} takma ad`);
   }
 
   console.log('İller indiriliyor…');
@@ -636,13 +691,15 @@ ${body}
 
   const calculated = [];
   const missingCalc = [];
+  const removeLines = new Set();
   for (const e of entries) {
     if (!e.approximate) {
       continue;
     }
     const original = duplicateOf(e);
     if (original) {
-      calculated.push({e, lat: original.latitude, lon: original.longitude});
+      aliases[`${e.province}/${e.name}`] = `${original.province}/${original.name}`;
+      removeLines.add(e.line);
       continue;
     }
     const d = matched.get(`${fold(e.province)}/${matchKey(e.name)}`);
@@ -688,11 +745,12 @@ ${body}
 | | |
 |---|---|
 | OSM ilçe ilişkisi | ${districtsById.size} |
-| Eşleşen kayıt | ${matched.size} / ${entries.length} |
+| Eşleşen kayıt | ${matched.size} / ${entries.length - removeLines.size} |
 | Sınırı olmayan büyükşehir il merkezi kaydı | ${entries.filter(e => e.name === e.province && METROPOLITAN.has(e.province)).length} (beklenen) |
 | \`boundaries.ts\` boyutu | ${(output.bytes / 1024).toFixed(0)} KB (sınır 2048 KB) |
 | Sadeleştirme | ${output.tolerance}° |
-| Hesaplanan ilçe koordinatı | ${calculated.length} / ${entries.filter(e => e.approximate).length} |
+| Hesaplanan ilçe koordinatı | ${calculated.length} / ${entries.filter(e => e.approximate).length - removeLines.size} |
+| Kopya kayıt (takma ad) | ${Object.keys(aliases).length} |
 | Durum | ${failures.length === 0 ? 'Geçti' : 'KALDI: ' + failures.join('; ')} |
 
 ## Karar 5 doğrulaması
@@ -708,9 +766,9 @@ hesaplananlarla karşılaştırır. Her ilçe için 12 gün × 6 vakit içindeki
 
 Seçilen: **${method === 'frame' ? 'il çerçevesi' : 'sabit kayma'}**.
 
-## Aynı ilçenin yaklaşık kopyaları (yayımlanan koordinatı alır)
+## Aynı ilçenin kopyaları (listeden çıkarıldı, \`DISTRICT_ALIASES\`)
 
-${list(report.duplicates)}
+${list(Object.keys(aliases).sort((a, b) => a.localeCompare(b, 'tr')).map(k => `${k} → ${aliases[k]}`))}
 ## Eşleşmeyen kayıtlar (districts.ts → OSM)
 
 ${list(report.unmatchedEntries)}
@@ -743,8 +801,8 @@ ${list(Object.entries(ALIASES).map(([a, b]) => `${a} → ${b}`))}`;
   for (const {e, lat, lon} of calculated) {
     lines[e.line] = `  {province: '${e.province}', name: '${e.name}', latitude: ${lat}, longitude: ${lon}, approximate: true, source: 'osm'},`;
   }
-  writeFileSync(DISTRICTS_FILE, lines.join('\n'), 'utf8');
-  console.log(`Yazıldı: ${BOUNDARIES_FILE} (${output.count} ilçe), ${DISTRICTS_FILE} (${calculated.length} hesaplanan)`);
+  writeFileSync(DISTRICTS_FILE, writeDistrictsWithoutDuplicates(lines, removeLines, aliases), 'utf8');
+  console.log(`Yazıldı: ${BOUNDARIES_FILE} (${output.count} ilçe), ${DISTRICTS_FILE} (${calculated.length} hesaplanan, ${removeLines.size} kopya çıkarıldı)`);
 }
 
 main().catch(error => {

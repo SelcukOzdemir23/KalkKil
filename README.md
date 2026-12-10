@@ -17,7 +17,7 @@ Android · React Native · Kotlin widget · MIT
 ## Özellikler
 
 - **Vakitler** — Diyanet yöntemiyle cihazda hesaplanır. Uçak modunda çalışır.
-- **İlçe bazlı konum** — 1076 ilçe; GPS sadece önerir, hangi ilçenin içinde
+- **İlçe bazlı konum** — 1003 ilçe; GPS sadece önerir, hangi ilçenin içinde
   olduğunuzu cihazdaki ilçe sınırlarıyla bulur, emin değilse söyler. Başka bir
   ilçeye gittiğinizde uygulamayı açınca değiştirmeyi önerir. Arama “kadikoy” ile
   de bulur.
@@ -37,12 +37,10 @@ Diyanet'in yayınladığı saatlere göre, doğru koordinatla sapma **0–1 dk**
 karelerle geri çözüldü — 868 ilçede eğitim penceresi ±1 dk, pencere dışı ±2 dk.
 Ayrıntı: [docs/DECISIONS.md](docs/DECISIONS.md) · [`tools/build-districts.mjs`](tools/build-districts.mjs)
 
-Diyanet 208 ilçe için (ör. Kadıköy, Üsküdar, Çankaya) ayrı vakit yayımlamıyor; Diyanet
+Diyanet 135 ilçe için (ör. Kadıköy, Üsküdar, Çankaya) ayrı vakit yayımlamıyor; Diyanet
 uygulaması bu ilçelerde il merkezinin vaktini gösterir. KalkKıl bu ilçelerin vaktini
 ilçenin kendi konumundan hesaplar ve ekranda bunu not olarak yazar; Diyanet
-uygulamasından 1–2 dk farklı olabilir. Bu 208 kaydın 73'ü yayımlanan bir ilçenin
-ikinci yazımıdır (ör. il "MERKEZ" kayıtları) ve yayımlanan koordinatı kullanır; gerçekten
-hesaplanan 135 ilçedir. Ölçüm: [docs/data/boundaries-report.md](docs/data/boundaries-report.md).
+uygulamasından 1–2 dk farklı olabilir. Ölçüm: [docs/data/boundaries-report.md](docs/data/boundaries-report.md).
 
 ## İnternet izni yok
 

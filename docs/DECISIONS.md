@@ -266,9 +266,16 @@ Diyanet'in yayımladığı bir ilçenin ikinci yazımı: büyükşehir olmayan 5
 "BÜYÜKORHAN" / "BÜYÜK ORHAN", "DOĞUBAYAZIT" / "DOĞUBEYAZIT" gibi. Bunlar artık
 yayımlanan kaydın çözülmüş koordinatını alır, yani Diyanet ile aynı dakikayı
 gösterir; sınır yayımlanan kayda verilir. Gerçekten hesaplanan ilçe 135.
-Liste: raporun "Aynı ilçenin yaklaşık kopyaları" bölümü. Açık iş (sürüm öncesi
-hata turu): bu kopyalar ilçe listesinde ikinci kez görünüyor ve "Diyanet
-yayımlamıyor" notunu gösteriyor.
+Liste: raporun "Aynı ilçenin kopyaları" bölümü.
+
+**Kopyalar listeden çıktı (2026-12-10).** Kopyalar ilçe listesinde ikinci kez
+görünüyor ve yanlış "Diyanet yayımlamıyor" notunu gösteriyordu.
+`tools/build-boundaries.mjs` artık onları `districts.ts`'den çıkarır ve
+`DISTRICT_ALIASES` (kopya → asıl) tablosunu yazar; liste 1003 ilçe. Kopyanın
+adıyla kayıtlı eski bir seçim açılışta asıl kayda taşınır
+(`reconcileStoredDistrict`), kopyanın adıyla yapılan arama ("marmaraereğlisi")
+asıl kaydı bulur (`src/domain/district-search.ts`). Üreteç yeniden çalıştırmada
+aynı çıktıyı verir.
 
 **Ölçüm.** Yöntem, yayımlanan ilçelerin koordinatını kendi ilinden tahmin edip
 çözülmüş koordinatla karşılaştırarak sınandı: sonuç ve dağılım

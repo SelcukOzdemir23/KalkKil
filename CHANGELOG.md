@@ -30,11 +30,13 @@ kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
 - **Yolculuk şeridi.** Uygulamayı açtığınızda başka bir ilçedeyseniz
   "Çankaya, Ankara'da görünüyorsunuz · Değiştir" der. İzin istemez, arka planda
   konum almaz, ilçeyi kendisi değiştirmez.
-- **Hesaplanan ilçeler.** Diyanet'in ayrı vakit yayımlamadığı 208 ilçede vakitler
+- **Hesaplanan ilçeler.** Diyanet'in ayrı vakit yayımlamadığı 135 ilçede vakitler
   il merkezinden değil ilçenin kendi konumundan hesaplanır; ekranda not olarak yazar.
-  Kayıtlı seçimler ilk açılışta yeni koordinata taşınır. Bunların 73'ü yayımlanan
-  bir ilçenin ikinci yazımı (ör. il "MERKEZ" kayıtları); bunlar Diyanet'in
-  koordinatını alır, gerçekten hesaplanan ilçe 135.
+  Kayıtlı seçimler ilk açılışta yeni koordinata taşınır.
+- **İlçe listesinde tekrar yok.** Yayımlanan bir ilçenin ikinci yazımı olan 73 kayıt
+  (ör. il "MERKEZ" kayıtları, "Doğubayazıt" / "Doğubeyazıt") listeden çıktı; artık
+  iki kez görünmüyor ve yanlış not göstermiyor. Eski yazımla arama ve kayıtlı
+  seçimler asıl ilçeye gider.
 - Ayarlar › Hakkında: "Harita verisi: © OpenStreetMap katkıcıları".
 - **Kendi işaretimiz.** "Gün Çizgisi" işareti başlatıcıda, tema ikonunda, splash'ta,
   bildirimde ve widget'ta; hepsi vektör.

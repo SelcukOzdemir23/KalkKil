@@ -2,7 +2,7 @@
 
 KalkKıl: reklamsız, çevrimdışı, açık kaynak (MIT) bir Android namaz vakti uygulaması.
 Vakitler cihazda hesaplanır; Diyanet'in yayımladığı ilçelerde Diyanet ile aynı dakikayı
-gösterir, yayımlamadığı 208 ilçede ilçenin kendi konumundan hesaplar (anayasa II).
+gösterir, yayımlamadığı 135 ilçede ilçenin kendi konumundan hesaplar (anayasa II).
 React Native 0.76 (bare) + TypeScript + Kotlin (widget, yerel kod).
 
 ## Kaynak sırası

@@ -107,7 +107,7 @@ buildToolsVersion rootProject.ext.buildToolsVersion
         // Release imzasi ortam degiskenlerinden gelir; keystore repoya girmez.
         // Yerelde bu degiskenler yoksa release build debug anahtariyla imzalanir
         // (yalnizca gelistirme icin). Yayin bu yolla YAPILMAZ:
-        // .github/workflows/release.yml imzayi apksigner ile dogrular.
+        // tools/release.sh imzayi apksigner ile dogrular (docs/RELEASE.md).
         release {
             if (System.getenv('ANDROID_KEYSTORE_PATH')) {
                 storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))

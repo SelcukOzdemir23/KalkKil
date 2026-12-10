@@ -32,7 +32,7 @@ Known gaps against the constitution (2026-12-09):
 | 004 | Onboarding that earns trust: permission explanations, readiness status with manufacturer guidance, test notification | Done |
 | 005 | Prayer times in the notification panel: optional ongoing notification with a live countdown and the day's times, no foreground service | Done |
 | 006 | Design polish: firuze palette, sentence-case labels, surface cards, daylight strip timeline, floating tab bar with glyphs, segmented control in Settings | Implemented on `006-design-polish` |
-| 007 | Release v1.5: GitHub page (README, repo metadata, project site), screenshots, release notes, signed APK | Planned |
+| 007 | Release v1.5.0: README, Astro landing page on GitHub Pages (built locally, no Actions), local signing key in `~/.config/kalkkil/`, `tools/release.sh`, GitHub Release with signed APK | Implemented on `007-release-site`; device checks accepted by the owner (2026-12-10) |
 
 001 comes first because it is small and changes native dependencies that later features
 build on. 002 follows because accuracy is the product's core promise (owner, 2026-12-09:

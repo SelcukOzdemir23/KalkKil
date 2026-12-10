@@ -4,6 +4,9 @@ Reklamsız, çevrimdışı, Diyanet'in yayımladığı ilçelerde Diyanet ile ay
 
 Android · React Native · Kotlin widget · MIT
 
+**[İndir (APK)](https://github.com/SelcukOzdemir23/KalkKil/releases/latest)** ·
+[Tanıtım sayfası](https://selcukozdemir23.github.io/KalkKil/)
+
 <p>
   <img src="docs/screenshots/home-light.png" width="230" alt="Ana ekran" />
   <img src="docs/screenshots/home-dark.png" width="230" alt="Akşam" />
@@ -21,12 +24,13 @@ Android · React Native · Kotlin widget · MIT
   olduğunuzu cihazdaki ilçe sınırlarıyla bulur, emin değilse söyler. Başka bir
   ilçeye gittiğinizde uygulamayı açınca değiştirmeyi önerir. Arama “kadikoy” ile
   de bulur.
-- **Gün Çizgisi** — Günü dikey, zamanla orantılı eksen olarak gösterir: vakitler
-  düğüm, saatler numaralı çentik, kerahat aralıkları şerit. Kalan süre hem sayı
-  hem uzunluk.
+- **Gün ışığı şeridi** — Altı vakit alt alta; yanlarındaki ince bant gökyüzünü
+  gösterir (gece, şafak, gündüz, akşam), üzerindeki halka şu anı.
 - **Widget** — `Chronometer` ile canlı geri sayım; arka planda servis yok,
   uygulama açılmasa da 7 gün doğru kalır.
 - **Bildirimler** — Vakit bazında, 5/15/30 dk önce veya tam vaktinde.
+  “Hatırlatmalar hazır mı?” engelleyebilecek ayarları gösterip düzeltir.
+- **Bildirim paneli** — sıradaki vakit ve canlı geri sayım, servis çalıştırmadan.
 - **Kıble** — eğim telafili, gerçek kuzeye göre; pusula şaşınca söyler.
 - **Kerahat vakitleri**, **gün ışığına göre tema**.
 
@@ -66,7 +70,10 @@ ile lisanslıdır: [`src/data/boundaries.ts`](src/data/boundaries.ts),
 
 ## Kurulum
 
-Node 18+, **JDK 17**, Android SDK 36.
+Telefona: [son sürümün APK'sı](https://github.com/SelcukOzdemir23/KalkKil/releases/latest),
+Android 7 ve üstü. Güncellemeler aynı anahtarla imzalanır, üzerine kurulur.
+
+Geliştirme için: Node 18+, **JDK 17**, Android SDK 36.
 
 ```bash
 npm install
@@ -88,6 +95,7 @@ cd android && ./gradlew assembleDebug
 - [docs/DESIGN.md](docs/DESIGN.md) — palet, tipografi, bileşen kuralları
 - [docs/DECISIONS.md](docs/DECISIONS.md) — kararlar ve ölçümler
 - [docs/RELEASE.md](docs/RELEASE.md) — imzalı APK, GitHub Releases
+- [site/](site/README.md) — tanıtım sayfası (Astro, GitHub Pages)
 - [CHANGELOG.md](CHANGELOG.md)
 
 Yazı tipleri: [Archivo](https://github.com/Omnibus-Type/Archivo) ve

@@ -3,12 +3,13 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/),
 Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
-## [Yayınlanmadı]
+## [1.5.0] — 2026-12-10
 
-Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
+İlk genel sürüm. Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
 kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
 (specs/003-design-direction). Gelen hatırlatmalar (specs/004-trusted-onboarding). Bildirim panelinde vakitler
 (specs/005-panel-countdown). Tasarım cilası (specs/006-design-polish).
+Yayın ve tanıtım sayfası (specs/007-release-site).
 
 ### Eklendi
 
@@ -70,6 +71,9 @@ kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
   olarak APK'yı denetler. İlgili PR'larda ve her sürümde otomatik çalışır.
 
 ### Düzeltildi
+
+- Kıble sekmesinden çıkınca pusula kapanır; başka ekrandayken telefon dönünce
+  titreşim gelmez.
 
 - **Kıble pusulası** kuzeyi 90° kaymış gösteriyordu; telefon eğikken ve manyetik
   sapmada (Türkiye'de ≈5–6°) da yanılıyordu. Artık eğim telafili, gerçek kuzeye

@@ -1,76 +1,49 @@
 # Yayın
 
 Uygulama mağazaya yüklenmiyor: imzalı APK GitHub Releases üzerinden yayınlanır.
+İmza **yerelde** atılır; anahtar ne repoda ne GitHub'da durur.
 
-## Neden keystore şart
+## Anahtar
 
-Android, bir uygulamanın güncellemesini ancak **aynı anahtarla** imzalanmışsa
-kurar. Anahtarı kaybedersen kullanıcılar yeni sürümü eski sürümün üzerine
-kuramaz, uygulamayı silip yeniden kurmak zorunda kalır. Bu yüzden:
+Android bir güncellemeyi ancak **aynı anahtarla** imzalanmışsa kurar. Anahtar
+kaybolursa kullanıcılar yeni sürümü eskisinin üzerine kuramaz.
 
-- Keystore'u bir kez üret ve **yedekle** (parola dahil).
-- Keystore ve parolaları **asla** repoya koyma; `.gitignore` `*.keystore` tutuyor.
+Anahtar bu makinede, LibreWake ile aynı düzende:
 
-## 1. Keystore üret
-
-```bash
-keytool -genkeypair -v \
-  -storetype PKCS12 \
-  -keystore kalkkil-release.keystore \
-  -alias kalkkil \
-  -keyalg RSA -keysize 2048 -validity 10000
+```
+~/.config/kalkkil/kalkkil-release.jks      # PKCS12, alias "kalkkil", RSA 4096
+~/.config/kalkkil/signing.properties       # storeFile, storePassword, keyAlias, keyPassword
 ```
 
-## 2. GitHub'a secret olarak ekle
+- İki dosyanın da **yedeği** alınır (parola `signing.properties` içinde).
+- Sertifika parmak izi (SHA-256):
+  `48:27:CE:D2:0F:92:1B:E6:95:57:08:EA:6E:6D:A1:EC:B5:F0:C7:4F:E0:09:53:CF:D1:5B:0C:88:C4:6F:F2:46`
+- Başka bir yerdeki dosya için: `KALKKIL_SIGNING=/yol/signing.properties`.
 
-Repo → Settings → Secrets and variables → Actions → New repository secret:
+## Yayınla
 
-| Secret | Değer |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | `base64 -w 0 kalkkil-release.keystore` çıktısı |
-| `ANDROID_KEYSTORE_PASSWORD` | keystore parolası |
-| `ANDROID_KEY_ALIAS` | `kalkkil` |
-| `ANDROID_KEY_PASSWORD` | anahtar parolası |
-
-## 3. Yayınla
+1. `package.json` içindeki `version` artırılır; `CHANGELOG.md`'ye `## [x.y.z]`
+   bölümü yazılır. PR → main.
+2. main'de:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+sh tools/release.sh            # yalnızca derle ve doğrula → dist/KalkKil-vX.Y.Z.apk
+sh tools/release.sh --publish  # + etiket, push, GitHub Release (APK + sha256)
 ```
 
-Etiket `v*` kalıbına uyduğunda `.github/workflows/release.yml` çalışır:
+Script sırasıyla:
 
-1. `npm ci` + Android SDK bileşenleri
-2. Keystore'u secret'tan çözer
-3. Sürümü etiketten türetir (`v1.2.3` → `versionName 1.2.3`, `versionCode 10203`)
-4. `assembleRelease`
-5. **İmza doğrulaması**: APK hâlâ `CN=Android Debug` ile imzalıysa build kırılır
-6. APK'yı taslak (draft) bir GitHub Release'e ekler
+1. `verify:privacy` (manifest ve bağımlılıklar)
+2. Sürümü `package.json`'dan türetir (`1.5.0` → `versionCode 10500`)
+3. `assembleRelease`, anahtar `signing.properties`'ten
+4. **İmza doğrulaması**: APK `CN=Android Debug` ile imzalıysa durur
+5. `verify-privacy --apk`: APK'nın kendisi `INTERNET` istemiyor
+6. `--publish` ile: `vX.Y.Z` etiketi, GitHub Release; notlar CHANGELOG'dan
 
-Taslak release'i gözden geçirip yayımla. `komi-store` gibi bir dağıtım
-yerleşimi APK'yı release asset'inden indirebilir.
+GitHub Actions yayında kullanılmaz; yalnızca PR kontrolleri (`ci.yml`,
+`privacy.yml`) çalışır.
 
-> `versionCode` her yayında artmak zorunda. Etiket adını buna göre seç
-> (`v1.0.1` → 10001).
+> `versionCode` her yayında artmak zorunda.
 
-## Yerelde imzalı APK
-
-```bash
-cd android
-ANDROID_KEYSTORE_PATH=/mutlak/yol/kalkkil-release.keystore \
-ANDROID_KEYSTORE_PASSWORD=... \
-ANDROID_KEY_ALIAS=kalkkil \
-ANDROID_KEY_PASSWORD=... \
-./gradlew assembleRelease
-```
-
-Ortam değişkenleri verilmezse release build **debug anahtarıyla** imzalanır.
-Bu yalnızca geliştirme içindir; yayın akışı bu durumu yakalar.
-
-## Doğrulama
-
-```bash
-cd android && ./gradlew assembleDebug
-npm run typecheck && npm run lint -- --quiet && npm test
-```
+Anahtar verilmezse `assembleRelease` debug anahtarıyla imzalar; bu yalnızca
+geliştirme içindir, script bu durumu yakalar.

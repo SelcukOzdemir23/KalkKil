@@ -31,7 +31,8 @@ Known gaps against the constitution (2026-12-09):
 | 003 | Design direction: a design language of its own — app icon and logo, project glyphs instead of stock icons, `DESIGN.md` revision, screen-by-screen polish, accessibility pass | Implemented on `003-design-direction`; TalkBack and the 5-person test are for the owner's phone |
 | 004 | Onboarding that earns trust: permission explanations, readiness status with manufacturer guidance, test notification | Done |
 | 005 | Prayer times in the notification panel: optional ongoing notification with a live countdown and the day's times, no foreground service | Done |
-| 006 | Release v1.5: GitHub page (README, repo metadata, project site), screenshots, release notes, signed APK | Planned |
+| 006 | Design polish: firuze palette, sentence-case labels, surface cards, daylight strip timeline, floating tab bar with glyphs, segmented control in Settings | Implemented on `006-design-polish` |
+| 007 | Release v1.5: GitHub page (README, repo metadata, project site), screenshots, release notes, signed APK | Planned |
 
 001 comes first because it is small and changes native dependencies that later features
 build on. 002 follows because accuracy is the product's core promise (owner, 2026-12-09:
@@ -40,13 +41,15 @@ that both are designed in the new language.
 
 ## Release gate
 
-v1.5 is **not released** until 001–005 have landed and their device-validation checklists
+v1.5 is **not released** until 001–006 have landed and their device-validation checklists
 have been run on a physical phone.
 
 ## v2 (not in v1.5, not in the code)
 
-- prayer tracking ("kılındı")
+- prayer tracking: a tracking screen where each prayer can be marked as
+  prayed ("kılındı") and the record kept on the device (owner, 2026-12-10)
+- notification sounds: choice of sounds for reminders, e.g. bird song and
+  similar calm options, besides adhan (owner, 2026-12-10)
 - Hijri date
-- adhan sound
 - English UI
 - F-Droid distribution

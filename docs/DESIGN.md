@@ -6,12 +6,15 @@ dosya güncellenir.
 
 ## Tek cümle
 
-**Ölçü aleti:** soğuk taş-yeşil zemin, mürekkep metin, tek çini yeşili vurgu;
-grotesk başlık, mono sayı.
+**Ölçü aleti:** soğuk taş zemin, beyaz yüzey kartları, mürekkep metin, tek
+çini firuzesi vurgu; grotesk başlık ve etiket, mono sayı; günü gösteren bir
+gün ışığı şeridi.
 
 Neden bu: uygulamanın işi **günü ölçmek** — vakitler, geri sayım, günün
-bölünmesi. Arayüz de bir alet gibi davranıyor: ölçekli eksen, mono sayılar,
-keskin köşeler, süs yok.
+bölünmesi. Arayüz de bir alet gibi davranıyor: mono sayılar, sade yüzeyler,
+süs yok. 006'da (spec 006) okunurluk için yumuşatıldı: etiketler büyük harf
+mono yerine cümle düzeninde, bilgi grupları yüzey kartlarında, gezinme
+glifli ve yüzen bir çubukta.
 
 Önceki yön "elyazması almanak"tı (krem kâğıt + serif + kızıl). Bırakıldı:
 **krem zemin + yüksek kontrastlı serif + toprak/kiremit vurgu**, mobil
@@ -21,7 +24,7 @@ tasarımda en sık üretilen varsayılan; uygulamayı jenerik gösteriyordu.
 
 KalkKıl'ın işareti **Gün Çizgisi'nin özü**: dikey bir cetvel, solunda altı
 vakit için altı çentik (uzun/kısa sırayla), cetvelin üstünde Akşam hizasında
-tek bir **çini yeşili kare düğüm**. Zemin taş-yeşil. Kaynak çizim
+tek bir **çini firuzesi kare düğüm**. Zemin taş. Kaynak çizim
 `assets/brand/mark.svg`; ölçüler `specs/003-design-direction/contracts/mark.md`.
 
 - Aynı işaret her yerde: launcher (uyarlanabilir, eski tip ve tek renkli
@@ -43,27 +46,31 @@ tek bir **çini yeşili kare düğüm**. Zemin taş-yeşil. Kaynak çizim
 
 | Rol | Açık | Koyu | Kullanım |
 |---|---|---|---|
-| `background` | `#E6E8E1` | `#0B1211` | Ekran zemini — soğuk, yeşile çalan taş |
-| `surface` | `#EFF1EB` | `#111A18` | Yükseltilmiş yüzey (nadir) |
-| `ink` | `#101C19` | `#E3E6DD` | Birincil metin |
-| `inkMuted` | `ink %66` | `ink %64` | İkincil metin — **min 4.5:1** |
-| `inkSubtle` | `ink %56` | `ink %50` | Sadece grafik: çentik, çizgi — min 3:1 |
-| `accent` | `#186A5E` | `#55B9A7` | Tek vurgu: sıradaki vakit, kerahat, seçili öğe |
+| `background` | `#ECEFEA` | `#0A1314` | Ekran zemini — soğuk taş |
+| `surface` | `#FFFFFF` | `#132022` | Kartlar, alt gezinme çubuğu |
+| `ink` | `#0F1C1D` | `#E4EAE7` | Birincil metin |
+| `inkMuted` | `ink %72` | `ink %72` | İkincil metin — **min 4.5:1** |
+| `inkSubtle` | `ink %56` | `ink %52` | Sadece grafik: çentik, çizgi — min 3:1 |
+| `accent` | `#0B6E78` | `#4FC3C8` | Tek vurgu: sıradaki vakit, seçili öğe, "şimdi" |
 | `success` | `#2F6B45` | `#7FBF98` | Sadece "kılındı" durumu |
+| `skyNight` | `#2B3A55` | `#33476B` | Gün ışığı şeridi: gece |
+| `skyTwilight` | `#E8A066` | `#D98A55` | Gün ışığı şeridi: şafak ve akşam |
+| `skyDay` | `#F2D27A` | `#C9A94F` | Gün ışığı şeridi: gündüz |
 
 **Kurallar**
 
 - Tek vurgu rengi. İkinci bir vurgu eklemek yerine tipografi veya boşlukla
-  hiyerarşi kur.
-- Vurgu **çini yeşili**: İznik çinisi geleneğinden, kültürel olarak yerli ama
-  turuncu/kiremit ailesinden değil. Paleti değiştirirken krem-bej ya da
+  hiyerarşi kur. Üç `sky*` rengi vurgu değil, veri: yalnızca gün ışığı
+  şeridinde kullanılır.
+- Vurgu **çini firuzesi**: İznik çinisi geleneğinden, kültürel olarak yerli ama
+  turuncu/kiremit ailesinden değil. 006'da önceki çini yeşilinden (#186A5E)
+  firuzeye geçildi; taş zemin ve beyaz kartla daha temiz ayrılıyor. Paleti değiştirirken krem-bej ya da
   "koyu lacivert + turuncu" tarafına kaydırma; ikisi de aşınmış.
 - `inkSubtle` metin için kullanılmaz; kontrastı küçük metne yetmez.
-- Ölçülen kontrast (açık / koyu): `ink` 14.1 / 15.0, `accent` 5.2 / 8.0,
-  `inkMuted` 5.2 / 6.6, `inkSubtle` 3.8 / 4.4.
-- Köşe yarıçapı **keskin**: 2–8 px. Etkileşimli öğeler `radius.md` (4).
-  Kart ve butonda yuvarlak köşe yok; daire yalnızca pusula gibi gerçekten
-  dairesel öğelerde.
+- Ölçülen kontrast zemine karşı (açık / koyu): `ink` 15.0 / 15.4, `accent`
+  5.1 / 8.9, `inkMuted` 6.4 / 8.3, `inkSubtle` 3.9 / 4.8.
+- Köşe yarıçapı: kartlar `radius.card` (16), alt çubuk `radius.bar` (22),
+  düğmeler ve seçili gezinme öğesi hap (`radius.full`), seçim grubu 8–12.
 
 ## Tipografi
 
@@ -76,22 +83,22 @@ tek bir **çini yeşili kare düğüm**. Zemin taş-yeşil. Kaynak çizim
 | `headline` | Archivo SemiBold | 17 | Vakit adları, liste başlıkları |
 | `body` | Archivo Regular | 15 | Gövde |
 | `caption` | Archivo Regular | 13 | Açıklama |
-| `label` | IBM Plex Mono Medium | 10.5 | Küçük etiketler; **büyük harfe çevrilir** |
+| `label` | Archivo Medium | 13 | Etiket, düğme, bölüm başlığı; cümle düzeni |
 | `numeric` | IBM Plex Mono Medium | 48 | Geri sayım |
 | `measure` | IBM Plex Mono Medium | 34 | Derece gibi tek ölçüm |
 | `time` | IBM Plex Mono Medium | 15 | Saat değerleri |
 
-- **İki aile, iki iş.** Archivo (grotesk) başlık ve gövde; IBM Plex Mono her
-  sayı ve etiket. Serif yok.
+- **İki aile, iki iş.** Archivo (grotesk) başlık, gövde ve etiket; IBM Plex
+  Mono yalnızca sayılar. Serif yok.
 - Sayılar mono olduğu için alt alta gelen saatler aynı genişlikte durur ve geri
   sayım akarken metin zıplamaz.
 - **`fontVariant: ['tabular-nums']` kullanılmaz.** Android'de bu özellik metni
   varsayılan sistem fontuna düşürüyor; sayılar mono yerine Archivo'da çiziliyor.
   Mono font zaten sabit genişlikte, ek ayar gerekmiyor.
-- `label` büyük harfle gösterilir: küçük plastik etiket görünümü. Büyütme
+- `label` cümle düzeninde: "Sıradaki vakit", "Yenile". 006'ya kadar 10.5
+  punto, mono ve büyük harfti; küçük ekranda okunmuyordu. Büyük harf
   `textTransform` ile **yapılmaz** (platform Türkçe kuralını bilmiyor,
-  "YENILE" çıkıyor); `ui/Text` metni `upperTr` ile çevirir: "YENİLE",
-  "KIBLE". Cümle uzunluğundaki metin için kullanılmaz.
+  "YENILE" çıkıyor); kaynak taraması `casing` kuralıyla denetler.
 - Başlıklarda `letterSpacing` negatif (-0.25 … -1.9), gövdede nötr.
 
 ## Boşluk, yarıçap, çizgi
@@ -99,31 +106,37 @@ tek bir **çini yeşili kare düğüm**. Zemin taş-yeşil. Kaynak çizim
 - Boşluk ölçeği: 4 / 8 / 12 / 16 / 24 / 32 / 44. Ara değer uydurulmaz.
 - Yarıçap: 2 / 3 / 4 / 6 / 8 / tam. Kural: **etkileşimli öğeler 4**, rozet ve
   gerçekten dairesel öğeler tam. Karışık kullanım yok.
-- Gölge yok. Ayrım **saç teli çizgiyle** (1px, `hairline`) ve boşlukla yapılır.
-- Kart üstüne kart yok. Liste satırları çizgiyle ayrılır.
-- Düğüm ve işaretler **kare**; yuvarlak nokta kullanılmaz (pusula çemberi hariç).
+- Gölge yok. Gruplar zeminden **yüzey rengiyle** (beyaz / koyu yüzey kart)
+  ayrılır; kart içindeki satırlar saç teli çizgiyle (1px, `hairline`).
+- Kart üstüne kart yok. Çerçeveli kutu yok; çerçeve yerine yüzey.
+- Glif düğümleri kare; gün ışığı şeridindeki "şimdi" işareti halka.
 
 ## Gezinme
 
-Alt gezinme ikonsuz: üç sütun metin. Seçili sekme vurgu renginde ve üstünde
-2px vurgu çizgisi var. Üç ikon, birbirinden ayrılması zor süslerdi; yerine geçen
-etiketler aletin diğer etiketleriyle aynı dili konuşuyor (mono, büyük harf).
+Alt gezinme zeminden ayrı, yüzey renginde yuvarlak bir çubuk (spec 006).
+Her sekmede proje glifi ve etiket: Vakitler `reminder`, Kıble `qibla`,
+Ayarlar `settings`. Seçili sekmenin glifi vurgu renginde, açık vurgu zeminli
+bir hapın içinde; etiketi de vurgu renginde.
 
 ## Bileşenler
 
 - `ui/Text` — tek metin bileşeni. Varyant + ton. Ekranlar ham renk/boyut yazmaz.
 - `ui/Divider` — 1px saç teli.
 - `ui/EmptyState` — boş ekran bırakılmaz; ne olduğunu ve ne yapılacağını söyler.
-- `ui/Chip` — seçilebilir etiket (ör. bildirim zamanlaması).
-- `features/prayer-times/DayTimeline` — imza bileşen. Günü **dikey ve zamanla
-  orantılı** bir eksen olarak gösterir. Yatay şerit denendi ve bırakıldı: altı
-  etiket sığmadığı için kaydırılıyordu, bu bilgi taşımayan bir hileydi. Dikey
-  eksende sıkışma yok, ayrıca aralıkların gerçek uzunluğu görünüyor.
-  Katmanlar: saat çentikleri (çift saatler mono numaralı) → kerahat şeritleri →
-  geçen gün → kalan süre (vurgu rengi) → vakit düğümleri.
+- `ui/Segmented` — tek seçimli düğme grubu (ör. bildirim zamanlaması).
+  Zemin renginde oluk, seçili parça vurgu renginde.
+- `ui/StatusScrim` — kaydırılan içerik durum çubuğunun altına girmesin.
+- `features/prayer-times/DayTimeline` — imza bileşen: **gün ışığı şeridi**
+  (spec 006). Altı vakit eşit aralıklı satırlarda bir yüzey kartında; solda
+  6 dp'lik bir bant gökyüzünü gösterir: gece → şafak → gündüz → akşam → gece.
+  Geçen kısım soluk; "şimdi" bant üzerinde vurgu renginde bir halka; sıradaki
+  vakit satırı açık vurgu zeminli. Yerleşim hesabı saf ve test edili
+  (`daylight.ts`).
 
-  Numarasız çentikler süs gibi duruyordu; saat numarası eklenince eksen gerçek
-  bir cetvel oldu ve "aradaki boşluk ne kadar" sorusu okunabilir hale geldi.
+  Önceki dikey, zamanla orantılı eksen (saat çentikleri, kare düğümler)
+  sahibin değerlendirmesinde kalabalık bulundu. Kerahat aralıkları şeritte
+  yok: çoğu birkaç dakika, eşit aralıklı satırda kırıntıya dönüşüyordu;
+  etkin kerahat şeridin altında yazıyla gösterilir.
 - İkonlar projenin kendi glifleri (`ui/Glyph`); hazır ikon kütüphanesi yok.
 
 ## Glifler
@@ -137,7 +150,7 @@ düğüm. Kurallar (`specs/003-design-direction/contracts/glyphs.md`):
   (pusula halkası).
 - Ton paletten: `ink`, `muted`, `accent`. İkinci renk yok.
 - Set: `success`, `info`, `warning`, `location`, `qibla`, `reminder`,
-  `night`, `chevron`, `locate`. Yeni glif bu kurallarla eklenir.
+  `night`, `chevron`, `locate`, `settings` (üç cetvel, üç sürgü düğümü). Yeni glif bu kurallarla eklenir.
 - Glif süs değildir: anlamı yanındaki metin veya ekran okuyucu etiketi taşır.
 - Uyarı penceresi türüne göre glif seçer; başarı mesajında uyarı işareti
   çıkmaz.

@@ -42,9 +42,7 @@ export function EmptyState({
         style={{
           width: 64,
           height: 64,
-          borderRadius: radius.md,
-          borderWidth: 1,
-          borderColor: palette.hairline,
+          borderRadius: radius.full,
           backgroundColor: palette.accentSoft,
           alignItems: 'center',
           justifyContent: 'center',
@@ -74,10 +72,9 @@ export function EmptyState({
             minHeight: touchTarget,
             justifyContent: 'center',
             paddingHorizontal: spacing.xl,
-            borderRadius: radius.md,
-            borderWidth: 1,
-            borderColor: palette.hairlineStrong,
-            backgroundColor: pressed ? palette.accentSoft : 'transparent',
+            borderRadius: radius.full,
+            backgroundColor: palette.accentSoft,
+            opacity: pressed ? 0.7 : 1,
           })}>
           <Text variant="label" tone="accent">
             {actionLabel}

@@ -5,12 +5,13 @@
  * - `text`: JSX içinde harf içeren düz metin yazılmaz; metin `src/i18n/tr.ts`'ten gelir.
  * - `prop`: kullanıcıya görünen prop'lara (title, label, …) harfli sabit metin verilmez.
  * - `pressable`: `Pressable`/`Touchable*` yalnızca `src/ui/` içinde (48 dp kuralı).
+ * - `casing`: `textTransform: 'uppercase'` yok; etiketler cümle düzeninde (spec 006).
  */
 import {readdirSync, readFileSync, statSync} from 'fs';
 import {join, relative} from 'path';
 import ts from 'typescript';
 
-export type Rule = 'lucide' | 'text' | 'prop' | 'pressable';
+export type Rule = 'lucide' | 'text' | 'prop' | 'pressable' | 'casing';
 
 export interface Violation {
   file: string;
@@ -78,6 +79,14 @@ export function scan(): Violation[] {
             }
           }
         }
+      }
+      if (
+        ts.isPropertyAssignment(node) &&
+        node.name.getText(sf) === 'textTransform' &&
+        ts.isStringLiteral(node.initializer) &&
+        node.initializer.text === 'uppercase'
+      ) {
+        add('casing', node, node.getText(sf));
       }
       if (ts.isJsxText(node) && HAS_LETTER.test(node.text)) {
         add('text', node, node.text);

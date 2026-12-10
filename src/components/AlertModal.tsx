@@ -71,9 +71,7 @@ export function AlertModal({
           <View
             accessibilityViewIsModal
             style={{
-              borderRadius: radius.xl,
-              borderWidth: 1,
-              borderColor: palette.hairlineStrong,
+              borderRadius: radius.card,
               paddingVertical: spacing.xxl,
               paddingHorizontal: spacing.xl,
               alignItems: 'center',
@@ -83,9 +81,7 @@ export function AlertModal({
               style={{
                 width: touchTarget,
                 height: touchTarget,
-                borderRadius: radius.md,
-                borderWidth: 1,
-                borderColor: palette.hairline,
+                borderRadius: radius.full,
                 backgroundColor: palette.accentSoft,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -116,10 +112,9 @@ export function AlertModal({
               contentStyle={({pressed}) => ({
                 minHeight: touchTarget,
                 justifyContent: 'center',
-                backgroundColor: pressed ? palette.accentSoft : 'transparent',
-                borderRadius: radius.md,
-                borderWidth: 1,
-                borderColor: palette.hairlineStrong,
+                backgroundColor: palette.accentSoft,
+                borderRadius: radius.full,
+                opacity: pressed ? 0.7 : 1,
                 alignItems: 'center',
               })}>
               <Text variant="label" tone="accent">

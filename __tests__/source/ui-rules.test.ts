@@ -9,7 +9,7 @@ import {scan, type Rule} from './ui-rules';
  */
 const ALLOWED: Record<string, {count: number; task: string}> = {};
 
-const RULES: Rule[] = ['lucide', 'text', 'prop', 'pressable'];
+const RULES: Rule[] = ['lucide', 'text', 'prop', 'pressable', 'casing'];
 
 describe('Ekran kuralları (kaynak taraması)', () => {
   const violations = scan();

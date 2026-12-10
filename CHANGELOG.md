@@ -8,7 +8,7 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
 kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
 (specs/003-design-direction). Gelen hatırlatmalar (specs/004-trusted-onboarding). Bildirim panelinde vakitler
-(specs/005-panel-countdown).
+(specs/005-panel-countdown). Tasarım cilası (specs/006-design-polish).
 
 ### Eklendi
 
@@ -45,6 +45,12 @@ kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
 - Ayarlar › Hakkında sürümü derlemeden okur.
 
 ### Değişti
+
+- **Yeni görünüm.** Firuze vurgu, beyaz yüzey kartları; etiketler büyük harf
+  yerine okunur cümle düzeninde. Vakit listesi artık bir gün ışığı şeridi:
+  solda gece, şafak, gündüz ve akşamı gösteren ince bir bant, üzerinde "şimdi"
+  halkası. Alt gezinme glifli, yüzen bir çubuk. Ayarlar bölümleri kartlarda;
+  bildirim zamanı tek satırlık bir seçim grubu ("Tam vaktinde" artık "Vaktinde").
 
 - Splash ve widget güneşe göre açık/koyu; uygulama teması Akşam vaktinde geçer.
 - Her dokunulabilir öğe en az 48 dp; ayar satırlarının tamamı dokunulabilir.

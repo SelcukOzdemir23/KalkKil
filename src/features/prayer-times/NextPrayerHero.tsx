@@ -17,11 +17,16 @@ interface NextPrayerHeroProps {
  * Ekranda tek bir baskın sayı var; diğer her şey onun etrafında sakin duruyor.
  */
 export function NextPrayerHero({nextPrayer, countdown}: NextPrayerHeroProps) {
-  const {spacing, palette} = useTheme();
+  const {spacing, palette, radius} = useTheme();
+  const card = {
+    backgroundColor: palette.surface,
+    borderRadius: radius.card,
+    padding: spacing.xl,
+  };
 
   if (!nextPrayer) {
     return (
-      <View style={{paddingVertical: spacing.xl}}>
+      <View style={card}>
         <Text variant="title">{HOME_MESSAGES.tomorrow}</Text>
         <Text variant="caption" tone="muted" style={{marginTop: spacing.xs}}>
           {HOME_MESSAGES.tomorrowPreparing}
@@ -36,7 +41,7 @@ export function NextPrayerHero({nextPrayer, countdown}: NextPrayerHeroProps) {
   const spoken = A11Y_MESSAGES.countdown(name, Math.floor(leftMinutes / 60), leftMinutes % 60);
 
   return (
-    <View>
+    <View style={card}>
       <Text variant="label" tone="accent" accessibilityRole="header">
         {HOME_MESSAGES.nextPrayer}
       </Text>
@@ -55,24 +60,16 @@ export function NextPrayerHero({nextPrayer, countdown}: NextPrayerHeroProps) {
       </View>
 
       <View
-        style={{
-          height: 1,
-          marginTop: spacing.md,
-          backgroundColor: palette.hairline,
-        }}
-      />
-
-      <View
         accessible
         accessibilityLabel={spoken}
         style={{
           flexDirection: 'row',
           flexWrap: 'wrap',
           alignItems: 'baseline',
-          marginTop: spacing.md,
+          marginTop: spacing.lg,
         }}>
         <Text variant="numeric">{countdown}</Text>
-        <Text variant="label" tone="muted" style={{marginLeft: spacing.sm}}>
+        <Text variant="body" tone="muted" style={{marginLeft: spacing.sm}}>
           {HOME_MESSAGES.remaining}
         </Text>
       </View>

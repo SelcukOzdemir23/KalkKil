@@ -7,10 +7,14 @@ Sürümleme: [Semantic Versioning](https://semver.org/lang/tr/).
 
 Gizlilik iddiası artık kanıtlanabilir (specs/001-privacy-proof). Konum, vakit ve
 kıble doğruluğu (specs/002-location-qibla-accuracy). Kendi tasarım dili
-(specs/003-design-direction). Gelen hatırlatmalar (specs/004-trusted-onboarding).
+(specs/003-design-direction). Gelen hatırlatmalar (specs/004-trusted-onboarding). Bildirim panelinde vakitler
+(specs/005-panel-countdown).
 
 ### Eklendi
 
+- **Bildirim panelinde vakitler.** Paneli indirince sıradaki vakit ve canlı geri
+  sayım; genişletince günün altı vakti. Sessizdir, uygulama kapalıyken de her
+  vakitte kendini günceller, servis çalıştırmaz. Ayarlar'dan kapatılabilir.
 - **Hatırlatmalar hazır mı?** Ayarlar'daki yeni satır, hatırlatmaların gelip
   gelmeyeceğini kısa bir listeyle gösterir: bildirim izni, kanal, tam zamanlı
   alarm, pil optimizasyonu ve telefon markasının arka plan ayarı. Her eksik

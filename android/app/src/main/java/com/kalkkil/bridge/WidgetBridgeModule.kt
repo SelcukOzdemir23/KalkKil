@@ -5,6 +5,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.kalkkil.BuildConfig
+import com.kalkkil.panel.PanelNotifier
 import com.kalkkil.widget.PrayerWidgetProvider
 
 /**
@@ -39,5 +40,11 @@ class WidgetBridgeModule(reactContext: ReactApplicationContext) :
             .apply()
 
         PrayerWidgetProvider.refreshAll(context)
+    }
+
+    /** Bildirim paneli (spec 005): tercihi yazar, bildirimi hemen kurar ya da kaldırır. */
+    @ReactMethod
+    fun setPanelEnabled(enabled: Boolean) {
+        PanelNotifier.setEnabled(reactApplicationContext, enabled)
     }
 }

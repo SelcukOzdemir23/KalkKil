@@ -27,8 +27,10 @@ notification that is re-posted at each prayer transition by the same alarm the w
 
 - Q: If the user swipes the panel entry away, what happens? → A: It comes back at the next
   prayer transition. Swiping hides it only until then.
-- Q: Should the entry show an icon in the status bar? → A: No. It is silent and only visible
-  when the panel is open.
+- Q: Should the entry show an icon in the status bar? → A: First "no". On the emulator, Android
+  shrank an icon-less (minimum-importance) entry to one line and hid the countdown. Asked again:
+  the countdown wins. The entry is low-importance and silent; it shows a small status-bar icon
+  unless the phone hides silent notifications there.
 - Q: Is the feature on by default? → A: Yes, on from first launch when notifications are
   allowed. It can be turned off in Settings.
 
@@ -105,7 +107,8 @@ next transition or after a reboot.
 - **FR-003**: The entry MUST switch to the following prayer at each prayer time with the app
   closed, and MUST be restored after a reboot.
 - **FR-004**: The expanded entry MUST show today's six times, with the next one marked.
-- **FR-005**: The entry MUST be silent: no sound, no vibration, no status-bar icon, no heads-up.
+- **FR-005**: The entry MUST be silent: no sound, no vibration, no heads-up, no badge. A small
+  status-bar icon is accepted (Clarifications).
 - **FR-006**: A swiped-away entry MUST come back at the next prayer transition.
 - **FR-007**: Settings MUST have a switch "Bildirim panelinde vakitler", on by default. Turning
   it off MUST remove the entry at once and keep it away across transitions and reboots.

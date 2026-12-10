@@ -156,6 +156,8 @@ export const SETTINGS_MESSAGES = {
   ],
   permissionNeeded: 'Bildirim izni gerekli',
   permissionNeededBody: 'Vakit bildirimleri için izin vermeniz gerekiyor.',
+  panel: 'Bildirim panelinde vakitler',
+  panelHint: 'Sıradaki vakit ve geri sayım, sessizce',
   prayerMode: 'Namazdayım modu',
   prayerModeHint: 'Vakit girdiğinde bildirimleri 15 dk susturur',
   version: 'Sürüm',

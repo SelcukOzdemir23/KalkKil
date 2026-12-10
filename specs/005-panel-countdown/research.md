@@ -22,12 +22,14 @@
   custom view keeps the system header and theme (system text appearances, so dark mode works).
 - **Alternatives:** `setUsesChronometer` + `setChronometerCountDown` (works, but tiny).
 
-## Decision 3: Silent, no status-bar icon
+## Decision 3: Silent, low importance
 
-- **Decision:** channel `prayer-panel`, `IMPORTANCE_MIN`, no sound, no vibration, no badge;
+- **Decision:** channel `prayer-panel`, `IMPORTANCE_LOW`, no sound, no vibration, no badge;
   `setOngoing(true)`, `setOnlyAlertOnce(true)`, `setSilent(true)`, `setShowWhen(false)`.
   Channel name from `strings.xml` ("Vakit paneli").
-- **Rationale:** clarification 2. `IMPORTANCE_MIN` hides the status-bar icon and never peeks.
+- **Rationale:** `IMPORTANCE_MIN` hides the status-bar icon, but Android 12+ then collapses the
+  entry to its title and the countdown disappears (seen on API 34). The owner chose the
+  countdown. `IMPORTANCE_LOW` never peeks or sounds.
 
 ## Decision 4: The setting lives with the widget plan
 

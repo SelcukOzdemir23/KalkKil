@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.widget.RemoteViews
 import com.kalkkil.MainActivity
 import com.kalkkil.R
+import com.kalkkil.panel.PanelNotifier
 import com.kalkkil.theme.ThemeClock
 
 /**
@@ -73,6 +74,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 render(context, manager, widgetId)
             }
             scheduleAdvance(context)
+            PanelNotifier.update(context)
         }
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {

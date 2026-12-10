@@ -49,10 +49,36 @@ const METROPOLITAN = new Set([
 ]);
 
 /**
- * OSM adı → districts.ts adı, katlanmış biçimde. Yalnızca raporda eşleşmeyen
- * ve elle doğrulanan adlar buraya girer; tahmin yok.
+ * OSM adı → districts.ts adı, eşleştirme anahtarı biçiminde (`matchKey`: katlanmış,
+ * boşluksuz). Yalnızca raporda eşleşmeyen ve elle doğrulanan gerçek ad farkları
+ * buraya girer; tahmin yok. Boşluk ve "(A)" gibi ayırt edici ek farkları
+ * `matchKey` ile zaten giderilir.
  */
-const ALIASES = {};
+const ALIASES = {
+  // OSM "Doğubayazıt" → Diyanet'in yayımladığı "Doğubeyazıt" kaydı.
+  'AGRI/DOGUBAYAZIT': 'DOGUBEYAZIT',
+  // Diyanet "Balışeyh"; OSM name:tr yazımı farklı olabilir.
+  'KIRIKKALE/BALISIH': 'BALISEYH',
+  // Diyanet "Nazimiye", OSM "Nazımiye"/"Nazmiye".
+  'TUNCELI/NAZMIYE': 'NAZIMIYE',
+  // Diyanet kısaltması "M.Ereğlisi".
+  'TEKIRDAG/MARMARAEREGLISI': 'MEREGLISI',
+  // Diyanet "Karadeniz Ereğli", OSM "Ereğli" (Zonguldak).
+  'ZONGULDAK/EREGLI': 'KARADENIZEREGLI',
+};
+
+/**
+ * Aynı ilçenin iki kaydı: yaklaşık işaretli resmi ad → Diyanet'in yayımladığı yazım.
+ * Sınır yayımlanan kayda verilir (kapsama tek sonuç döner); yaklaşık kopya, aynı
+ * ilçe olduğu için yayımlanan kaydın çözülmüş koordinatını alır. Büyükşehir olmayan
+ * illerin "MERKEZ" kaydı da aynı şekilde il adıyla yayımlanan kaydın kopyasıdır
+ * (`duplicateOf`).
+ */
+const DUPLICATES = {
+  'AĞRI/DOĞUBAYAZIT': 'AĞRI/DOĞUBEYAZIT',
+  'TEKİRDAĞ/MARMARAEREĞLİSİ': 'TEKİRDAĞ/M.EREĞLİSİ',
+  'ZONGULDAK/EREĞLİ': 'ZONGULDAK/KARADENİZ EREĞLİ',
+};
 
 mkdirSync(CACHE_DIR, {recursive: true});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -97,6 +123,14 @@ async function overpass(query, cacheKey) {
 // ─── Adlar ───
 
 const FOLD = {Ç: 'C', Ğ: 'G', Ö: 'O', Ş: 'S', Ü: 'U', Â: 'A', Î: 'I', Û: 'U'};
+
+/**
+ * Eşleştirme anahtarı: katlanmış, sondaki "(A)" gibi ayırt edici ek atılmış,
+ * boşluksuz. "BÜYÜK ORHAN" = "Büyükorhan", "YENİPAZAR (A)" = "Yenipazar".
+ */
+function matchKey(value) {
+  return fold(value.replace(/\s*\(\s*\p{L}\s*\)\s*$/u, '')).replace(/ /g, '');
+}
 
 function fold(value) {
   return value
@@ -395,8 +429,23 @@ async function main() {
 
   // ─── İlçe → il ───
   const report = {open: [], noProvince: [], unmatchedOsm: [], unmatchedEntries: [], movedCentre: []};
-  const byEntryKey = new Map(entries.map(e => [`${fold(e.province)}/${fold(e.name)}`, e]));
-  const provinceEntry = new Map(entries.filter(e => e.name === e.province).map(e => [fold(e.province), e]));
+  // Aynı anahtara düşen iki kayıttan yayımlanan (Diyanet) kazanır; yaklaşık olan kopyadır.
+  const byEntryKey = new Map();
+  for (const e of entries) {
+    const k = `${fold(e.province)}/${matchKey(e.name)}`;
+    const current = byEntryKey.get(k);
+    if (!current || (current.approximate && !e.approximate)) {
+      byEntryKey.set(k, e);
+    }
+  }
+  // İlin referans kaydı: büyükşehirlerde il adıyla kayıt, diğerlerinde "MERKEZ" ilçesi.
+  const isProvinceCentre = e => e.name === e.province || matchKey(e.name) === 'MERKEZ';
+  const provinceEntry = new Map();
+  for (const e of entries.filter(isProvinceCentre)) {
+    if (!provinceEntry.has(fold(e.province)) || e.name === e.province) {
+      provinceEntry.set(fold(e.province), e);
+    }
+  }
   const matched = new Map(); // entry key → district record
 
   for (const d of districtsById.values()) {
@@ -410,14 +459,24 @@ async function main() {
       report.noProvince.push(`${d.tags.name} (${[...d.provinces.keys()].join(', ')})`);
       continue;
     }
-    const osmName = d.tags['name:tr'] ?? d.tags.name;
-    let nameFold = fold(osmName);
-    nameFold = ALIASES[`${provinceFold}/${nameFold}`] ?? nameFold;
-    if (nameFold === 'MERKEZ' || nameFold === `${provinceFold} MERKEZ`) {
-      nameFold = provinceFold;
+    // name ve name:tr ikisi de denenir: name:tr'de yazım hataları var
+    // ("Panos", "Sarıkaya Deresi"), name çoğu zaman doğru.
+    const names = [...new Set([d.tags.name, d.tags['name:tr']].filter(Boolean))];
+    const osmName = names.join(' / ');
+    let entryKey = null;
+    for (const candidate of names) {
+      let key = matchKey(candidate);
+      key = ALIASES[`${provinceFold}/${key}`] ?? key;
+      const keys =
+        key === 'MERKEZ' || key === `${provinceFold.replace(/ /g, '')}MERKEZ`
+          ? [`${provinceFold}/${provinceFold.replace(/ /g, '')}`, `${provinceFold}/MERKEZ`]
+          : [`${provinceFold}/${key}`];
+      entryKey = keys.find(k => byEntryKey.has(k)) ?? null;
+      if (entryKey) {
+        break;
+      }
     }
-    const entryKey = `${provinceFold}/${nameFold}`;
-    if (!byEntryKey.has(entryKey)) {
+    if (!entryKey) {
       report.unmatchedOsm.push(`${osmName} (${provinceFold}, rel ${d.id})`);
       continue;
     }
@@ -429,8 +488,30 @@ async function main() {
     matched.set(entryKey, d);
   }
 
+  /** Yaklaşık kopyanın yayımlanan asıl kaydı (yoksa null). */
+  const entryByName = new Map(entries.map(e => [`${e.province}/${e.name}`, e]));
+  const duplicateOf = e => {
+    if (!e.approximate) {
+      return null;
+    }
+    const target =
+      DUPLICATES[`${e.province}/${e.name}`] ??
+      (e.name === 'MERKEZ' && !METROPOLITAN.has(e.province) ? `${e.province}/${e.province}` : null);
+    // Aynı ilde aynı ad ("YENİPAZAR" ve "YENİPAZAR (A)", "BÜYÜKORHAN" ve "BÜYÜK ORHAN").
+    const original = target
+      ? entryByName.get(target)
+      : byEntryKey.get(`${fold(e.province)}/${matchKey(e.name)}`);
+    return original && original !== e && !original.approximate ? original : null;
+  };
+  report.duplicates = [];
+
   for (const e of entries) {
-    const k = `${fold(e.province)}/${fold(e.name)}`;
+    const k = `${fold(e.province)}/${matchKey(e.name)}`;
+    const original = duplicateOf(e);
+    if (original) {
+      report.duplicates.push(`${e.province}/${e.name} → ${original.province}/${original.name}`);
+      continue;
+    }
     if (!matched.has(k)) {
       const expected = e.name === e.province && METROPOLITAN.has(e.province);
       if (!expected) {
@@ -537,7 +618,7 @@ ${body}
   const errorsBias = [];
   for (const d of matched.values()) {
     const e = d.entry;
-    if (e.approximate || e.name === e.province || !d.centre) {
+    if (e.approximate || isProvinceCentre(e) || !d.centre) {
       continue;
     }
     const solved = [e.latitude, e.longitude];
@@ -559,7 +640,12 @@ ${body}
     if (!e.approximate) {
       continue;
     }
-    const d = matched.get(`${fold(e.province)}/${fold(e.name)}`);
+    const original = duplicateOf(e);
+    if (original) {
+      calculated.push({e, lat: original.latitude, lon: original.longitude});
+      continue;
+    }
+    const d = matched.get(`${fold(e.province)}/${matchKey(e.name)}`);
     if (!d || !d.centre) {
       missingCalc.push(`${e.province}/${e.name}`);
       continue;
@@ -622,6 +708,9 @@ hesaplananlarla karşılaştırır. Her ilçe için 12 gün × 6 vakit içindeki
 
 Seçilen: **${method === 'frame' ? 'il çerçevesi' : 'sabit kayma'}**.
 
+## Aynı ilçenin yaklaşık kopyaları (yayımlanan koordinatı alır)
+
+${list(report.duplicates)}
 ## Eşleşmeyen kayıtlar (districts.ts → OSM)
 
 ${list(report.unmatchedEntries)}

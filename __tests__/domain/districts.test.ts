@@ -275,9 +275,11 @@ describe('Hesaplanan ilçeler (spec 002, SC-003a)', () => {
   });
 
   it('il merkezi olmayan her hesaplanan ilçe ilinden farklı koordinatta', () => {
+    // "MERKEZ" kaydı, il adıyla yayımlanan kaydın kopyasıdır (aynı ilçe) ve
+    // bilerek onun koordinatını alır (tools/build-boundaries.mjs DUPLICATES).
     const same: string[] = [];
     for (const d of DISTRICTS) {
-      if (!d.approximate || d.name === d.province) {
+      if (!d.approximate || d.name === d.province || d.name === 'MERKEZ') {
         continue;
       }
       const centre = byKey.get(`${d.province}/${d.province}`)!;

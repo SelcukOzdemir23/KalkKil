@@ -3,7 +3,7 @@ import {describe, expect, it} from '@jest/globals';
 import {DISTRICT_BOUNDARIES} from '../../src/data/boundaries';
 import {DISTRICTS} from '../../src/data/districts';
 import {locateDistrict} from '../../src/domain/district-locate';
-import {decodeRing, pointInRings} from '../../src/domain/geo';
+import {decodeRing, distanceToRingsMeters, pointInRings} from '../../src/domain/geo';
 import {KNOWN_PLACES} from '../fixtures/known-places';
 
 const keyOf = (d: {province: string; name: string}) => `${d.province}/${d.name}`;
@@ -80,7 +80,12 @@ describe('locateDistrict — sınır noktaları', () => {
       const c = {lat: mLat - (-dx / len) * offset, lon: mLon - (dy / len) * offset / scale};
       const rings = b.r.map(decodeRing);
       const [inner, outer] = pointInRings(a.lat, a.lon, rings) ? [a, c] : [c, a];
-      if (!pointInRings(inner.lat, inner.lon, rings)) {
+      // Kıvrımlı sınırlarda kenarın ortasından 300 m içeri giden nokta başka bir
+      // kenara daha yakın olabilir; yalnızca gerçekten ~300 m içeride olanlar alınır.
+      if (
+        !pointInRings(inner.lat, inner.lon, rings) ||
+        distanceToRingsMeters(inner.lat, inner.lon, rings) < 250
+      ) {
         continue;
       }
       const neighbour = DISTRICT_BOUNDARIES.find(

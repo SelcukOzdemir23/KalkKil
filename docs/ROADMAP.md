@@ -31,8 +31,8 @@ Known gaps against the constitution (2026-12-09):
 | 003 | Design direction: a design language of its own — app icon and logo, project glyphs instead of stock icons, `DESIGN.md` revision, screen-by-screen polish, accessibility pass | Implemented on `003-design-direction`; TalkBack and the 5-person test are for the owner's phone |
 | 004 | Onboarding that earns trust: permission explanations, readiness status with manufacturer guidance, test notification | Done |
 | 005 | Prayer times in the notification panel: optional ongoing notification with a live countdown and the day's times, no foreground service | Done |
-| 006 | Design polish: firuze palette, sentence-case labels, surface cards, daylight strip timeline, floating tab bar with glyphs, segmented control in Settings | Implemented on `006-design-polish` |
-| 007 | Release v1.5.0: README, Astro landing page on GitHub Pages (built locally, no Actions), local signing key in `~/.config/kalkkil/`, `tools/release.sh`, GitHub Release with signed APK | Implemented on `007-release-site`; device checks accepted by the owner (2026-12-10) |
+| 006 | Design polish: firuze palette, sentence-case labels, surface cards, daylight strip timeline, floating tab bar with glyphs, segmented control in Settings | Done (PR #9) |
+| 007 | Release v1.5.0: README, Astro landing page on GitHub Pages (built locally, no Actions), local signing key in `~/.config/kalkkil/`, `tools/release.sh`, GitHub Release with signed APK | Done: v1.5.0 released 2026-12-10, site at https://selcukozdemir23.github.io/KalkKil/ |
 
 001 comes first because it is small and changes native dependencies that later features
 build on. 002 follows because accuracy is the product's core promise (owner, 2026-12-09:

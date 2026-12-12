@@ -5,5 +5,5 @@
 - [X] T003 `site/` Astro page, fonts and screenshots local; eslint/jest ignore `site/` (FR-005)
 - [X] T004 `site/deploy.sh` to `gh-pages` (FR-006)
 - [X] T005 Version 1.5.0; CHANGELOG `[1.5.0]`; README; ROADMAP (FR-001, FR-007)
-- [ ] T006 PR → owner's go → merge
-- [ ] T007 On main: `sh tools/release.sh --publish`; `cd site && npm run deploy`; Pages source = `gh-pages`
+- [X] T006 PR → owner's go → merge
+- [X] T007 On main: `sh tools/release.sh --publish`; `cd site && npm run deploy`; Pages source = `gh-pages`
